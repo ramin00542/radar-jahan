@@ -1,0 +1,388 @@
+@import "tailwindcss";
+
+/* ============================================================
+   رادار جهان — سیستم طراحی v3 «شفق رادار» (Aurora Radar)
+   ------------------------------------------------------------
+   اصول:
+   ۱) سطوح تیره و آرام — رنگ فقط با معنا (برند، زنده، دسته)
+   ۲) خط مویی + عمق لایه‌ای (سایه e1/e2/e3) به‌جای کادرهای پررنگ
+   ۳) شبکهٔ فاصلهٔ ۸pt و شعاع‌های یکدست (soft / card / xl)
+   ۴) تایپوگرافی وزیرمتن با مقیاس مشخص (display/h1/h2/body/caption)
+   ۵) حرکت کنترل‌شده ۱۴۰–۳۲۰ms با منحنی Swift-Out + احترام به reduced-motion
+   کلاس‌های خودکار از توکن‌ها: bg-panel، border-line، text-ink2، rounded-card و…
+   ============================================================ */
+@theme {
+  /* — سطوح و خطوط — */
+  --color-bg: #04060b;
+  --color-panel: #0a0f19;
+  --color-panel2: #0f1626;
+  --color-panel3: #16202f;
+  --color-line: #1b2537;
+  --color-line-2: #25314a;
+
+  /* — متن — */
+  --color-ink: #eef2f9;
+  --color-ink2: #9aa6bd;
+  --color-ink3: #65728d;
+
+  /* — رنگ‌های معنایی — */
+  --color-brand: #34d399; /* سبز رادار — کنش اصلی */
+  --color-brand-2: #2dd4bf; /* فیروزه‌ای شفق — گرادیان برند */
+  --color-live: #38bdf8; /* آبی زنده — وضعیت/اطلاعات */
+  --color-gold: #fbbf24; /* طلایی — تاریخ و نشان */
+  --color-gamer: #e879f9; /* ارغوانی — حالت گیمر */
+  --color-danger: #f87171; /* قرمز — تعطیل/خطا */
+
+  /* — شعاع‌ها — */
+  --radius-soft: 0.75rem;
+  --radius-card: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  /* — سایه‌ها (عمق لایه‌ای) — */
+  --shadow-e1: 0 1px 2px rgba(2, 6, 17, 0.55), 0 10px 28px -18px rgba(2, 6, 17, 0.75);
+  --shadow-e2: 0 2px 6px rgba(2, 6, 17, 0.5), 0 18px 44px -18px rgba(2, 6, 17, 0.8);
+  --shadow-e3: 0 32px 90px -24px rgba(0, 0, 0, 0.75), 0 4px 16px rgba(2, 6, 17, 0.6);
+  --shadow-glow: 0 8px 24px -8px rgba(16, 185, 129, 0.45);
+
+  /* — فونت — */
+  --font-sans: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+/* ---- فونت وزیرمتن (self-hosted — سریع برای کاربر ایرانی، بدون وابستگی به Google Fonts) ---- */
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-var.woff2") format("woff2-variations");
+}
+
+:root {
+  color-scheme: dark; /* اسکرول‌بار، input[type=date] و pickerها در تم تیره رندر شوند */
+  --header-h: 57px;
+  --ease-swift: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #22304e transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1100px 520px at 88% -12%, rgba(45, 212, 191, 0.09), transparent 60%),
+    radial-gradient(900px 480px at -5% 105%, rgba(52, 211, 153, 0.06), transparent 62%),
+    radial-gradient(760px 460px at 50% -8%, rgba(56, 189, 248, 0.07), transparent 65%),
+    var(--color-bg);
+  color: var(--color-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body > footer { margin-top: auto; }
+
+::selection { background: rgba(52, 211, 153, 0.26); }
+
+.ltr { direction: ltr; }
+
+/* اعداد با عرض یکنواخت (ساعت، شمارنده‌ها) — بدون font-mono که ارقام فارسی را خراب می‌کند */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   اجزای طرح — در لایهٔ components تا utilities بتوانند بازنویسی‌شان کنند
+   ============================================================ */
+@layer components {
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* خط شفق بالای صفحه — امضای هویتی */
+  .aurora-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent 5%, rgba(52, 211, 153, 0.65) 30%, rgba(56, 189, 248, 0.55) 62%, transparent 95%);
+    opacity: 0.85;
+  }
+
+  /* پنل پایه — یک ظاهر واحد برای همهٔ کارت‌ها: سطح + خط مویی + سایهٔ e1 */
+  .panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)), var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-e1), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* حالت تعاملی کارت‌ها — برجستگی ۱px + هالهٔ برند */
+  .panel-hover { transition: transform 0.18s var(--ease-swift), border-color 0.18s var(--ease-swift), box-shadow 0.18s var(--ease-swift); }
+  .panel-hover:hover {
+    transform: translateY(-1px);
+    border-color: rgba(52, 211, 153, 0.32);
+    box-shadow: var(--shadow-e2), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(52, 211, 153, 0.08);
+  }
+
+  /* کاشی آیکون — قاب یکدست آیکون‌ها در فهرست‌ها و سربرگ‌ها */
+  .icon-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-ink2);
+  }
+
+  /* جداکنندهٔ افقی ملایم */
+  .divider-h { border-top: 1px solid rgba(27, 37, 55, 0.7); }
+
+  /* چیپ واحد (فیلترها، برچسب‌ها) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--color-ink2);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    line-height: 1.15rem;
+    white-space: nowrap;
+    transition: background 0.15s var(--ease-swift), color 0.15s var(--ease-swift), border-color 0.15s var(--ease-swift), box-shadow 0.15s var(--ease-swift);
+  }
+  .chip:hover { background: rgba(255, 255, 255, 0.06); color: var(--color-ink); border-color: var(--color-line-2); }
+  .chip-on,
+  .chip-on:hover {
+    background: rgba(52, 211, 153, 0.13);
+    border-color: rgba(52, 211, 153, 0.42);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.1);
+    color: #6ee7b7;
+    font-weight: 600;
+  }
+
+  /* دکمه‌های واحد — اندازهٔ پایه h-9 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding: 0.5rem 0.9rem;
+    white-space: nowrap;
+    transition: filter 0.15s var(--ease-swift), background 0.15s var(--ease-swift), color 0.15s var(--ease-swift), border-color 0.15s var(--ease-swift), transform 0.15s var(--ease-swift), box-shadow 0.15s var(--ease-swift);
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: translateY(0.5px); }
+
+  /* دکمهٔ اصلی — گرادیان شفق سبز→فیروزه‌ای + هاله */
+  .btn-primary {
+    background: linear-gradient(135deg, #34d399, #2dd4bf);
+    color: #052e22;
+    box-shadow: var(--shadow-glow);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.07); box-shadow: 0 10px 28px -8px rgba(16, 185, 129, 0.55); }
+
+  /* دکمهٔ فرعی — سطح شفاف با خط مویی */
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.045);
+    border-color: var(--color-line);
+    color: var(--color-ink2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-ink);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  /* دکمهٔ کوچک (h-8) برای نوارهای ابزار */
+  .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 0.6rem; }
+
+  /* ورودی متنی واحد */
+  .input {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--color-line);
+    border-radius: 0.7rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    transition: border-color 0.15s var(--ease-swift), background 0.15s var(--ease-swift), box-shadow 0.15s var(--ease-swift);
+  }
+  .input::placeholder { color: var(--color-ink3); }
+  .input:focus {
+    outline: none;
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+  }
+
+  /* عنوان بخش‌ها */
+  .section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+
+  /* تب‌ها (ناوبری و تب‌های درون‌پنلی) */
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink2);
+    white-space: nowrap;
+    transition: background 0.15s var(--ease-swift), color 0.15s var(--ease-swift), border-color 0.15s var(--ease-swift);
+  }
+  .tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--color-ink); }
+  .tab-on,
+  .tab-on:hover {
+    background: rgba(52, 211, 153, 0.13);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #6ee7b7;
+    font-weight: 700;
+  }
+
+  /* اسکلت شیمردار */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+    transform: translateX(100%);
+    animation: shimmer 1.6s infinite;
+  }
+
+  /* حالت خالی و جعبه خطا */
+  .empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border: 1.5px dashed var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 2rem 1rem;
+    background: rgba(255, 255, 255, 0.015);
+    color: var(--color-ink3);
+  }
+
+  .error-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    background: rgba(248, 113, 113, 0.07);
+    border-radius: var(--radius-soft);
+    padding: 0.9rem 1rem;
+    color: #fca5a5;
+  }
+
+  /* مودال‌ها */
+  .modal-surface {
+    background: linear-gradient(180deg, rgba(16, 24, 41, 0.98), rgba(10, 15, 25, 0.98));
+    border: 1px solid var(--color-line-2);
+    box-shadow: var(--shadow-e3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .modal-close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-ink2);
+    transition: background 0.15s var(--ease-swift), color 0.15s var(--ease-swift), border-color 0.15s var(--ease-swift);
+  }
+  .modal-close:hover { color: #fff; border-color: rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.12); }
+
+  /* داک شناور موبایل */
+  .glass-dock {
+    background: rgba(10, 15, 25, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-e2);
+  }
+
+  /* نوارهای اسکرول افقی با محو لبه */
+  .hscroll {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem;
+    scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+
+  /* انیمیشن ورود بخش‌ها — با تأخیر پلکانی برای ریتم */
+  .fade-up { animation: fadeUp 0.45s var(--ease-swift) both; }
+  .fade-up.d1 { animation-delay: 0.05s; }
+  .fade-up.d2 { animation-delay: 0.1s; }
+  .fade-up.d3 { animation-delay: 0.15s; }
+}
+
+@keyframes shimmer { to { transform: translateX(-100%); } }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- دسترسی‌پذیری: حلقه فوکوس واضح برای ناوبری کیبورد ---- */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* ---- دسترسی‌پذیری: احترام به تنظیم «کاهش حرکت» کاربر ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .radar-sweep,
+  .live-dot,
+  .logo-sweep,
+  .fade-up { animation: none !important; }
+  .skeleton::after { animation: none !important; }
+  .panel-hover:hover { transform: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ---- لوگو: چرخش پرتو رادار ---- */
+.logo-sweep {
+  animation: radar-spin 4s linear infinite;
+  transform-origin: 48px 48px;
+}
+
+@keyframes radar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+.radar-sweep {
+  background: conic-gradient(from 0deg, rgba(34, 197, 94, 0), rgba(34, 197, 94, 0.35) 20%, transparent 25%);
+  animation: radar-spin 4s linear infinite;
+  border-radius: 9999px;
+}
+.live-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+/* ---- اسکرول‌بار (WebKit) — هم‌خوان با توکن‌ها ---- */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #22304e; border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #2c3d68; }
+::-webkit-scrollbar-track { background: transparent; }
