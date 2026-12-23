@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- NEWS ----------
+model NewsArticle {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  url         String   @unique
+  imageUrl    String?  @map("image_url")
+  source      String
+  sourceId    String   @map("source_id")
+  category    String
+  language    String   @default("en")
+  country     String?
+  publishedAt DateTime @map("published_at")
+  fetchedAt   DateTime @default(now()) @map("fetched_at")
+
+  bookmarks Bookmark[]
+
+  @@index([category])
+  @@index([publishedAt])
+  @@map("news_articles")
+}
+
+model NewsSource {
+  id            String    @id
+  name          String
+  url           String
+  category      String
+  language      String    @default("en")
+  enabled       Boolean   @default(true)
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  lastStatus    String?   @map("last_status")
+  lastCount     Int?      @default(0) @map("last_count")
+
+  @@map("news_sources")
+}
+
+// کانال‌های عمومی تلگرام — لیستِ مدیریتی؛ seed اولیه از TELEGRAM_CHANNELS و بقیه توسط ادمین اضافه می‌شود
+model TelegramChannel {
+  id            String    @id // یوزرنیم کانال (lowercase، بدون @)
+  name          String // نام نمایشی فارسی
+  category      String
+  language      String    @default("fa")
+  country       String    @default("iran")
+  enabled       Boolean   @default(true)
+  addedBy       String    @default("seed") // seed | admin
+  subs          String? // تعداد اعضا (متن، مثل «۱.37M») — از پیش‌نمایش عمومی
+  createdAt     DateTime  @default(now()) @map("created_at")
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  lastStatus    String?   @map("last_status")
+  lastCount     Int?      @default(0) @map("last_count")
+
+  @@map("telegram_channels")
+}
+
+// ---------- CALENDAR ----------
+// Recurring occasions in different calendar systems.
+// calendar: gregorian | jalali | hijri | hebrew | chinese
+// year null = تکرارشونده هر سال؛ year مشخص = فقط آن سال میلادی (مناسبت‌های قمری/نوسراخورشیدی)
+model CalendarEvent {
+  id          Int     @id @default(autoincrement())
+  calendar    String
+  year        Int?
+  month       Int
+  day         Int
+  title       String
+  titleEn     String? @map("title_en")
+  description String?
+  type        String
+  region      String  @default("جهانی")
+  emoji       String?
+  // منشأ ردیف: seed = جدول ثابت occasions.ts · wikipedia | timeir | calendarific = کرالر روزانه
+  origin      String  @default("seed")
+  // نشانی متنی منبع برای نمایش («منبع: ...» — قانون «بدون منبع ننویس»)
+  sourceRef   String? @map("source_ref")
+  // فقط ردیف‌های کرال‌شده: تاریخ مطلق میلادی (YYYY-MM-DD)؛ ردیف‌های seed مقدار null دارند
+  isoDate     String? @map("iso_date")
+  // بخش ۱۰ مشخصات — مدل دادهٔ مناسبت:
+  // دسته‌ها (JSON آرایه‌ای از OccCategoryId) — null = هنگام خواندن از type/region/calendar مشتق می‌شود
+  categories  String?
+  // URL منبع واقعی (قاعدهٔ «بدون منبع نمایش داده نشود» — همراه sourceRef نمایش داده می‌شود)
+  sourceUrl   String? @map("source_url")
+  // اعتبار منبع: official | credible | community (رسمی > معتبر > مشارکتی)
+  reliability String?
+  // تعطیل رسمی؟ (رنگ قرمز روز/ردیف) — null = از type=holiday استنتاج می‌شود
+  isHoliday   Boolean? @map("is_holiday")
+  // قاعدهٔ تاریخ: fixed:gregorian · fixed:hijri · computed:2026 · nth-weekday:m:w:n
+  rule        String?
+
+  // کلید یکتای کرالر برای upsert («اگر بود آپدیت کن، نه دوباره بساز»)
+  // ردیف‌های seed با isoDate=null هستند و در SQLite مقدار null در ایندکس یکتا تداخل ندارد
+  @@unique([origin, isoDate, title])
+  @@index([calendar, month, day])
+  @@index([isoDate])
+  @@map("calendar_events")
+}
+
+// Cache for Wikipedia "On this day" + Nager holidays (data stored as JSON string)
+model OnThisDayCache {
+  id        Int      @id @default(autoincrement())
+  month     Int
+  day       Int
+  lang      String   @default("en")
+  data      String
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  @@unique([month, day, lang])
+  @@map("on_this_day_cache")
+}
+
+// کش ترجمهٔ ماشینی (ز-ای LLM) — کلید = hash متن؛ دائمی تا هر متن فقط یک‌بار ترجمه شود
+model TranslationCache {
+  id        Int      @id @default(autoincrement())
+  hash      String   @unique
+  src       String
+  fa        String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("translation_cache")
+}
+
+model Bookmark {
+  id        Int      @id @default(autoincrement())
+  articleId Int      @map("article_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  article NewsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("bookmarks")
+}
+
+// Key-value store برای نسخه seed مناسبت‌ها و غیره
+model Meta {
+  key   String @id
+  value String
+
+  @@map("meta")
+}
