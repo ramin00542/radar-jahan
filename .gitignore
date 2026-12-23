@@ -65,3 +65,6 @@ scripts/pkg-test/
 tool-results/
 worklog.md
 upload/
+
+# design deliverables (regenerable via scripts/take-shots.mjs + scripts/board/brand-board.html)
+download/radar-jahan-design-v3/
