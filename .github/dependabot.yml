@@ -8,6 +8,14 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    # آپدیت ماژور Prisma باید دستی و هم‌زمان برای CLI و client انجام شود؛
+    # Dependabot آن‌ها را جدا پیشنهاد می‌دهد و ترکیب ناسازگار می‌سازد
+    # (نمونه: PR #2 — prisma 6→8 بدون @prisma/client).
+    ignore:
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
   # اکشن‌های CI (.github/workflows)
   - package-ecosystem: "github-actions"
     directory: "/"
