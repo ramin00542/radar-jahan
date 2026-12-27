@@ -33,7 +33,7 @@ const OCC_TYPE_COLOR: Record<string, string> = {
   history: "#94a3b8",
 };
 
-function Stat({ label, value, icon }: { label: string; value: string | number; icon: IconName }) {
+function Stat({ label, sub, value, icon }: { label: string; sub?: string; value: string | number; icon: IconName }) {
   return (
     <div className="flex items-center gap-2.5 rounded-xl border border-line/80 bg-panel2/60 px-3 py-2.5 transition-colors duration-150 hover:border-emerald-400/30 hover:bg-panel3/70">
       <span className="icon-tile h-8 w-8 text-brand">
@@ -42,6 +42,7 @@ function Stat({ label, value, icon }: { label: string; value: string | number; i
       <div className="min-w-0">
         <div className="tnum text-lg font-black leading-6 text-white">{value}</div>
         <div className="text-[11px] leading-4 text-ink2">{label}</div>
+        {sub && <div className="truncate text-[10.5px] leading-4 text-ink3">{sub}</div>}
       </div>
     </div>
   );
@@ -192,19 +193,32 @@ export default function DashboardView({
 
             {/* شاخص‌ها */}
             <div className="grid max-w-lg grid-cols-3 gap-2 pt-2">
-              <Stat icon="news" label="کل خبرها" value={faNum(data.total.toLocaleString("en-US"))} />
-              <Stat icon="clock" label="۲۴ ساعت اخیر" value={faNum(data.last24)} />
-              <Stat icon="grid" label="دسته‌بندی" value={faNum(data.categoriesCount)} />
+              <Stat icon="news" label="کل خبرها" sub="آرشیو زندهٔ پایش‌شده" value={faNum(data.total.toLocaleString("en-US"))} />
+              <Stat icon="clock" label="۲۴ ساعت اخیر" sub="خبر تازه در شبانه‌روز" value={faNum(data.last24)} />
+              <Stat icon="grid" label="دسته‌بندی" sub="حوزهٔ تخصصی فعال" value={faNum(data.categoriesCount)} />
             </div>
           </div>
 
           {/* کنسول: ساعت + قیمت لحظه‌ای */}
           <aside className="flex min-w-0 flex-col items-stretch gap-3">
             <div className="rounded-2xl border border-line/80 bg-panel2/60 p-4">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-ink3">
+                <Icon name="clock" className="h-3.5 w-3.5" />
+                ساعت رسمی تهران
+              </div>
               <LiveClock />
             </div>
             {/* قیمت لحظه‌ای دلار/یورو/سکه/طلا و بیت‌کوین/اتریوم — کش ۵ دقیقه‌ای */}
-            <RatesTicker />
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-ink3">
+                <span className="flex items-center gap-1.5">
+                  <Icon name="coins" className="h-3.5 w-3.5" />
+                  نرخ لحظه‌ای بازار
+                </span>
+                <span className="font-medium">به‌روزرسانی ۵ دقیقه‌ای</span>
+              </div>
+              <RatesTicker />
+            </div>
           </aside>
         </div>
       </section>
@@ -325,7 +339,7 @@ export default function DashboardView({
 
         {/* مناسبت‌های امروز */}
         <div className="panel fade-up d2 min-w-0 p-5">
-          <SectionTitle icon={gamer ? "gamepad" : "sparkle"} title={gamer ? "رویدادهای گیم امروز" : "مناسبت‌های امروز"} />
+          <SectionTitle icon={gamer ? "gamepad" : "sparkle"} title={gamer ? "رویدادهای گیم امروز" : "مناسبت‌های امروز"} hint={todayOccasions.length > 0 ? `${faNum(todayOccasions.length)} مورد` : undefined} />
           {todayOccasions.length === 0 ? (
             <Empty
               icon={gamer ? "gamepad" : "sparkle"}
