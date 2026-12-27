@@ -20,7 +20,7 @@
     "db:reset": "prisma migrate reset"
   },
   "dependencies": {
-    "@prisma/client": "^6.11.1",
+    "@prisma/client": "^7.10.1",
     "astronomy-engine": "^2.1.19",
     "clsx": "^2.1.1",
     "hls.js": "^1.7.3",
