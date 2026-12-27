@@ -56,11 +56,31 @@ export default function SourcesPanel() {
             منابع رادار
           </h1>
           <p className="text-xs text-ink3">
-            {data ? `${faNum(data.total)} فید رسمی · ${faNum(data.okCount)} منبع در آخرین دریافت موفق بوده‌اند` : "…"} · به‌روزرسانی خودکار هر ۱۵ دقیقه
+            {data ? `${faNum(data.total)} فید رسمی · ${faNum(data.okCount)} منبع در آخرین دریافت موفق بوده‌اند` : "…"} · به‌روزرسانی خودکار هر ۱۰ دقیقه
           </p>
         </div>
         <RefreshButton onDone={load} />
       </div>
+      {data && (
+        <div className="flex flex-wrap gap-2" role="status" aria-label="خلاصهٔ منابع">
+          <span className="chip tnum">
+            <Icon name="broadcast" className="h-3.5 w-3.5 text-brand" />
+            {faNum(data.total)} منبع فعال
+          </span>
+          <span className="chip tnum">
+            <Icon name="check" className="h-3.5 w-3.5 text-emerald-400" />
+            {faNum(data.okCount)} دریافت موفق اخیر
+          </span>
+          <span className="chip tnum">
+            <Icon name="news" className="h-3.5 w-3.5 text-sky-300" />
+            {faNum(data.categories.reduce((s, c) => s + c.feeds.filter((f) => f.type !== "telegram").length, 0))} رسانه و فید خبری
+          </span>
+          <span className="chip tnum">
+            <Icon name="broadcast" className="h-3.5 w-3.5 text-sky-300" />
+            {faNum(data.categories.reduce((s, c) => s + c.feeds.filter((f) => f.type === "telegram").length, 0))} کانال تلگرام — تأییدنشده
+          </span>
+        </div>
+      )}
       {data?.categories.map((cat) => (
         <section key={cat.id} className="panel overflow-hidden">
           <div className="flex items-center gap-2.5 border-b border-line/60 px-4 py-3">
