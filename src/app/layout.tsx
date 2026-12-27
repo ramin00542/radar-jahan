@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description:
     "رادار خبری زنده از سراسر جهان (بازی، فیلم، جنگ، اقتصاد، هوش مصنوعی و…) به همراه تقویم چندسیستمی، مناسبت‌ها و رویدادهای تاریخی هر روز.",
   manifest: "/site.webmanifest",
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
+  openGraph: { title: "رادار جهان", description: "رادار خبری زنده و تقویم همه تمدن‌ها", type: "website", locale: "fa_IR" },
   icons: {
     // ترتیب مهم است: ICO برای سازگاری universal (به‌خصوص Android Chrome که SVG را نمی‌فهمد)
     icon: [
@@ -37,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="antialiased">
         {/* preload فونت اصلی — حذف FOUT در اولین رندر (React 19 این تگ را به head منتقل می‌کند) */}
         <link rel="preload" href="/fonts/Vazirmatn-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}" }} />
         <SettingsProvider>
           <CalendarProvider serverToday={todayIso}>{children}</CalendarProvider>
         </SettingsProvider>

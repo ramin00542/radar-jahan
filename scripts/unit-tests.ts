@@ -212,6 +212,20 @@ function ok(name: string, cond: boolean, detail = "") {
   ok("سالگردهای گیمی منبع‌دار", occ.GAMING_RECURRING.every((r) => r[8] && r[8].length > 4));
 }
 
+{
+  const { parseYmdStrict } = await import("../src/lib/calendars");
+  ok("تاریخ معتبر", parseYmdStrict("2026-02-28") !== null);
+  ok("۳۱ فوریه رد", parseYmdStrict("2026-02-31") === null);
+  ok("سال افراطی رد", parseYmdStrict("9999-01-01") === null);
+  const { safeHttpsUrl, readTextLimited } = await import("../src/lib/fetch-limited");
+  eq("https امن", safeHttpsUrl("https://example.com/a"), "https://example.com/a");
+  eq("http رد", safeHttpsUrl("http://example.com"), null);
+  eq("javascript رد", safeHttpsUrl("javascript:alert(1)"), null);
+  let threw = false;
+  try { await readTextLimited(new Response("x".repeat(100)), 10); } catch { threw = true; }
+  ok("سقف حجم پاسخ", threw);
+}
+
 console.log(`\n=== نتیجه: ${passed} پاس · ${failed} شکست ===`);
 if (failures.length) {
   console.log("\nشکست‌ها:");

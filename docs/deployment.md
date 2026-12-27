@@ -147,3 +147,22 @@ git push -u origin main
 - [ ] `dev.log`/`server.log` در `.gitignore`
 - [ ] تست واحد ۷۹/۷۹ سبز
 - [ ] smoke test روی `:3000` (خانه، تقویم، مناسبت‌ها، گیم)
+
+## تست بیلد Docker در CI (متن آماده)
+
+بیلد Docker فعلاً در CI آزموده نمی‌شود. این job را به `.github/workflows/ci.yml` اضافه کنید تا هر PR ایمیج را بسازد، با volume خالی بالا بیاورد و سلامت را بررسی کند:
+
+```yaml
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t radar-jahan:test .
+      - name: Smoke test
+        run: |
+          docker run -d --name radar -p 127.0.0.1:3000:3000 -e ADMIN_PASSWORD=ci-test-password-123 radar-jahan:test
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break || sleep 2; done
+          curl -fsS http://127.0.0.1:3000/ > /dev/null
+          docker logs radar
+```

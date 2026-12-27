@@ -23,6 +23,7 @@ import { db } from "@/lib/db";
 import { getOnThisDay, COUNTRY_FLAGS } from "@/lib/day";
 import { icuParts, parseYmd, toUTCDate, JALALI_MONTHS, type Ymd } from "@/lib/calendars";
 import { isHistoricalEventTitle } from "@/lib/occasion-categories";
+import { readJsonLimited, readTextLimited } from "@/lib/fetch-limited";
 
 export type CrawlSource = "wikipedia" | "fawiki" | "timeir" | "calendarific";
 
@@ -371,7 +372,7 @@ async function crawlTimeIr(jalali: { y: number; m: number; d: number }, ctx: Ups
         const res = await fetchWithTimeout(url);
         lastStatus = res.status;
         if (res.ok) {
-          text = await res.text();
+          text = await readTextLimited(res, 5_000_000);
           if (text.includes("<li")) break;
         }
       } catch {
@@ -432,7 +433,7 @@ async function crawlFaWiki(jalali: { y: number; m: number; d: number }, ctx: Ups
       ctx.stats.note = `fa.wikipedia HTTP ${res.status}`;
       return;
     }
-    const json = (await res.json()) as { parse?: { wikitext?: string }; error?: { info?: string } };
+    const json = (await readJsonLimited(res, 3_000_000)) as { parse?: { wikitext?: string }; error?: { info?: string } };
     const wikitext = json?.parse?.wikitext ?? "";
     if (!wikitext) {
       ctx.stats.note = `fa.wikipedia empty (${json?.error?.info ?? "no parse"})`;
@@ -535,7 +536,7 @@ async function getCalendarificYear(cc: string, year: number, key: string): Promi
     `https://calendarific.com/api/v2/holidays?api_key=${encodeURIComponent(key)}&country=${cc}&year=${year}`,
   );
   if (!res.ok) throw new Error(`calendarific ${cc} HTTP ${res.status}`);
-  const json = (await res.json()) as { response?: { holidays?: CalHoliday[] } };
+  const json = (await readJsonLimited(res, 3_000_000)) as { response?: { holidays?: CalHoliday[] } };
   const holidays = json?.response?.holidays ?? [];
   if (holidays.length > 0) {
     await db.onThisDayCache.upsert({
