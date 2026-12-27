@@ -7,7 +7,7 @@ import Icon from "@/components/common/Icon";
 /**
  * شیت پایین‌صفحه (Bottom Sheet) — جایگزین سبک کتابخانهٔ vaul.
  * انیمیشن کنترل‌شدهٔ transform + قفل اسکرول بدنه + بستن با Escape و لمس پشت‌زمینه.
- * تحت prefers-reduced-motion حرکت خنثی می‌شود (قانون سراسری در globals.css).
+ * تحت prefers-reduced-motion حرکت خنثی می‌شود (قانون全局 در globals.css).
  */
 export default function BottomSheet({
   open,
@@ -21,7 +21,7 @@ export default function BottomSheet({
   label: string;
   children: ReactNode;
 }) {
-  // shown برای انیمیشن ورود: اول رندر (translate-y-full) بعد فریم بعد انتقال به 0
+  // mounted برای انیمیشن ورود: اول رندر (translate-y-full) بعد فریم بعد انتقال به 0
   const [shown, setShown] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 

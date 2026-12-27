@@ -14,14 +14,25 @@ export default function RefreshButton({ category, onDone }: { category?: string;
     setMsg(null);
     try {
       // وقتی فیلتر سراسری «فقط فارسی» فعال است، رفرش هم فقط منابع فارسی را می‌گیرد
-      const langParam = settings.languageScope === "fa" ? "&lang=fa" : "";
-      const res = await fetch(`/api/news/refresh${category ? `?category=${category}` : ""}${langParam}`, { method: "POST" });
-      const json = await res.json();
+      const params = new URLSearchParams();
+      if (category) params.set("category", category);
+      if (settings.languageScope === "fa") params.set("lang", "fa");
+      const qs = params.toString();
+      const res = await fetch(`/api/news/refresh${qs ? `?${qs}` : ""}`, { method: "POST" });
+      const json = (await res.json().catch(() => null)) as { message?: string; articles?: number; succeeded?: number } | null;
+      if (!json) {
+        setMsg("پاسخ نامعتبر از سرور");
+        return;
+      }
       if (res.status === 429) {
         setMsg(json.message ?? "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.");
-      } else {
-        setMsg(`${json.articles ?? 0} خبر از ${json.succeeded ?? 0} منبع`);
+        return; // خطا → onDone صدا زده نمی‌شود
       }
+      if (!res.ok) {
+        setMsg(json.message ?? `به‌روزرسانی ناموفق (کد ${res.status})`);
+        return;
+      }
+      setMsg(`${json.articles ?? 0} خبر از ${json.succeeded ?? 0} منبع`);
       onDone?.();
     } catch {
       setMsg("خطا در به‌روزرسانی");

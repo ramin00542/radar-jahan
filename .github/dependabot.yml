@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # وابستگی‌های npm با bun.lock (Dependabot از سال ۲۰۲۴ bun را پشتیبانی می‌کند)
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  # اکشن‌های CI (.github/workflows)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

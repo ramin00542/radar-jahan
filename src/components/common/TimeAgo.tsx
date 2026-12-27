@@ -41,27 +41,32 @@ function jalaliDayMonth(d: Date): string {
  */
 export default function TimeAgo({ date, className }: { date: string | Date; className?: string }) {
   const [label, setLabel] = useState<string | null>(null);
+  // تاریخ نامعتبر در رندر اول نباید Intl را با RangeError بیندازد و کارت خبر را بیندازد (ممیزی ۲۷ دسامبر)
+  const d = typeof date === "string" ? new Date(date) : date;
+  const valid = !isNaN(d.getTime());
 
   useEffect(() => {
     const update = () => {
-      const d = typeof date === "string" ? new Date(date) : date;
-      if (isNaN(d.getTime())) {
+      const parsed = typeof date === "string" ? new Date(date) : date;
+      if (isNaN(parsed.getTime())) {
         setLabel("—");
         return;
       }
-      const t = timeTehran(d);
-      const dayMonth = jalaliDayMonth(d);
-      const isToday = new Intl.DateTimeFormat("en-CA", { timeZone: TEHRAN }).format(d) === todayIsoTehran();
-      setLabel(isToday ? `${timeAgoFa(d)} · ساعت ${faNum(t)}` : `${timeAgoFa(d)} · ${dayMonth}، ${faNum(t)}`);
+      const t = timeTehran(parsed);
+      const dayMonth = jalaliDayMonth(parsed);
+      const isToday = new Intl.DateTimeFormat("en-CA", { timeZone: TEHRAN }).format(parsed) === todayIsoTehran();
+      setLabel(isToday ? `${timeAgoFa(parsed)} · ساعت ${faNum(t)}` : `${timeAgoFa(parsed)} · ${dayMonth}، ${faNum(t)}`);
     };
     update();
     const t = setInterval(update, 30_000);
     return () => clearInterval(t);
   }, [date]);
 
+  if (!valid) return <span className={className}>—</span>;
+
   return (
-    <span className={className} suppressHydrationWarning title={`ساعت ${timeTehran(typeof date === "string" ? new Date(date) : date)} به وقت ایران`}>
-      {label ?? `${faNum(timeTehran(typeof date === "string" ? new Date(date) : date))}`}
+    <span className={className} suppressHydrationWarning title={`ساعت ${timeTehran(d)} به وقت ایران`}>
+      {label ?? faNum(timeTehran(d))}
     </span>
   );
 }

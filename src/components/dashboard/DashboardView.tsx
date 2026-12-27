@@ -12,9 +12,8 @@ import NewsCard from "@/components/news/NewsCard";
 import NewsTicker from "@/components/news/NewsTicker";
 import RatesTicker from "@/components/common/RatesTicker";
 import RefreshButton from "@/components/common/RefreshButton";
-import SmartImage from "@/components/common/SmartImage";
 import TimeAgo from "@/components/common/TimeAgo";
-import Icon, { CATEGORY_ICON, OCC_TYPE_ICON, calendarIcon, type IconName } from "@/components/common/Icon";
+import Icon, { OCC_TYPE_ICON, calendarIcon, type IconName } from "@/components/common/Icon";
 import { Empty, SectionTitle } from "@/components/common/Bits";
 import type { DashboardData } from "@/lib/dashboard";
 import type { NavTarget } from "@/lib/types";
@@ -36,7 +35,7 @@ const OCC_TYPE_COLOR: Record<string, string> = {
 
 function Stat({ label, value, icon }: { label: string; value: string | number; icon: IconName }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-line/80 bg-panel2/50 px-3 py-2.5">
+    <div className="flex items-center gap-2.5 rounded-xl border border-line/80 bg-panel2/60 px-3 py-2.5 transition-colors duration-150 hover:border-emerald-400/30 hover:bg-panel3/70">
       <span className="icon-tile h-8 w-8 text-brand">
         <Icon name={icon} className="h-4 w-4" />
       </span>
@@ -136,12 +135,12 @@ export default function DashboardView({
 
   return (
     <main className="space-y-6 sm:space-y-8">
-      {/* ============ هیرو — کنسول رادار ============ */}
-      <section className="panel fade-up relative overflow-hidden">
-        {/* تزئین: حلقه‌های رادار و شفق */}
-        <RadarRings className="pointer-events-none absolute -start-24 -top-24 h-[22rem] w-[22rem] opacity-70" />
-        <div className="pointer-events-none absolute -end-28 -top-28 h-80 w-80 rounded-full bg-teal-400/10 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -end-10 -top-10 h-44 w-44 opacity-[0.16]" aria-hidden="true">
+      {/* ============ هیرو — کنسول رادار (v4: پنل قهرمان + شفق متحرک) ============ */}
+      <section className="panel-strong fade-up relative overflow-hidden">
+        {/* تزئین: میدان شفق متحرک + حلقه‌های رادار + پرتو */}
+        <div className="aurora-field" aria-hidden="true" />
+        <RadarRings className="radar-decoration pointer-events-none absolute -start-24 -top-24 h-[22rem] w-[22rem] opacity-80" />
+        <div className="pointer-events-none absolute -end-10 -top-10 h-44 w-44 opacity-[0.18]" aria-hidden="true">
           <div className="radar-sweep h-full w-full" />
         </div>
 
@@ -149,7 +148,7 @@ export default function DashboardView({
           <div className="min-w-0 space-y-4">
             {/* وضعیت زنده */}
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 font-semibold text-emerald-300 shadow-[0_0_14px_-4px_rgba(16,185,129,0.6)]">
                 <span className="relative h-2 w-2">
                   <span className="radar-sweep absolute inset-0" />
                   <span className="absolute inset-[3px] rounded-full bg-emerald-400" />
@@ -176,7 +175,7 @@ export default function DashboardView({
               </span>
             </h1>
             <p className="max-w-xl text-[13.5px] leading-7 text-ink2">
-              جمع‌آوری زنده اخبار از {faNum(data.sourcesCount || 90)}+ رسانه معتبر دنیا در دسته‌های بازی، فیلم و سریال،
+              جمع‌آوری زنده اخبار از {data.sourcesCount > 0 ? `${faNum(data.sourcesCount)}+ رسانه معتبر دنیا` : "رسانه‌های معتبر دنیا"} در دسته‌های بازی، فیلم و سریال،
               جنگ، اقتصاد، هوش مصنوعی و… به همراه تقویم چندتمدنی و رویدادهای تاریخی هر روز.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -232,10 +231,10 @@ export default function DashboardView({
             <div className="text-xs text-ink2">{info.weekdayFa}</div>
             {pri.day > 0 ? (
               <>
-                {/* بزرگ: تاریخ کامل تقویم اصلی (مثلاً ۱۴ شهریور ۱۴۰۳ یا ۱۴ شهریور ۲۵۸۳) */}
-                <div className="mt-1.5 flex items-center justify-center gap-2.5 text-[30px] font-black leading-tight text-white sm:text-[34px]">
+                {/* بزرگ: تاریخ کامل تقویم اصلی — امضای v4: متن طلایی گرادیانی */}
+                <div className="mt-1.5 flex items-center justify-center gap-2.5 text-[30px] font-black leading-tight sm:text-[34px]">
                   <Icon name={calendarIcon(pri.id)} className="h-7 w-7 shrink-0 text-gold sm:h-8 sm:w-8" />
-                  {dual.primaryText}
+                  <span className="gold-text">{dual.primaryText}</span>
                 </div>
                 {/* عنوان کهن «گان» — فقط برای شمسی؛ در شاهنشاهی متن بزرگ خودش نام «گان» دارد (بدون تکرار) */}
                 {primaryCalendar === "persian" && (
@@ -276,7 +275,7 @@ export default function DashboardView({
                 <span className="ltr tnum min-w-0 truncate text-left font-medium text-ink">{picked.secondary.formatted}</span>
               </li>
             )}
-            {picked.others.slice(0, 10).map((c) => (
+            {picked.others.slice(0, 6).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2 rounded-lg bg-panel2/60 px-3 py-1.5">
                 <span className="flex min-w-0 items-center gap-1.5 truncate text-ink2">
                   <Icon name={calendarIcon(c.id)} className="h-3.5 w-3.5 shrink-0 text-ink3" />
@@ -285,8 +284,8 @@ export default function DashboardView({
                 <span className="ltr tnum min-w-0 truncate text-left font-medium text-ink">{c.formatted}</span>
               </li>
             ))}
-            {picked.others.length > 10 && (
-              <li className="pt-1 text-center text-[11px] text-ink3">+{faNum(picked.others.length - 10)} تقویم دیگر در تب تقویم</li>
+            {picked.others.length > 6 && (
+              <li className="pt-1 text-center text-[11px] text-ink3">+{faNum(picked.others.length - 6)} تقویم دیگر در تب تقویم</li>
             )}
           </ul>
           <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-ink2">
@@ -368,7 +367,7 @@ export default function DashboardView({
                 {data.onThisDay.map((e, i) => (
                   <li key={i} className="rounded-lg bg-panel2/60 px-3 py-2 transition hover:bg-panel2">
                     <span className="tnum ltr me-2 inline-block rounded bg-amber-400/12 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
-                      {e.year <= 0 ? `${faNum(1 - e.year)} پ.م` : faNum(Math.abs(e.year))}{e.year < 0 ? " پ.م" : ""}
+                      {e.year < 1 ? `${faNum(1 - e.year)} پ.م` : faNum(e.year)}
                     </span>
                     <span className="inline text-[13px] leading-6 text-ink2" dir={e.machineTranslated ? "rtl" : "ltr"} style={{ unicodeBidi: "isolate" }}>
                       {e.text}
@@ -441,87 +440,34 @@ export default function DashboardView({
         </section>
       )}
 
-      {/* ============ دسته‌بندی‌های رادار ============ */}
-      <section className="fade-up">
+      {/* ============ ریل دسته‌بندی‌ها (v4) — به‌جای شبکهٔ ۱۵ کارتی؛ یک نوار فشرده با شمارنده ============ */}
+      <section className="panel fade-up p-4 sm:p-5">
         <SectionTitle
           icon="grid"
           title="دسته‌بندی‌های رادار"
+          hint={`${faNum(CATEGORIES.length)} دسته زنده`}
           action={
-            <button onClick={() => onNavigate({ tab: "news" })} className="text-sm font-semibold text-emerald-400 hover:underline">
+            <button onClick={() => onNavigate({ tab: "news" })} className="text-xs font-semibold text-emerald-400 hover:underline">
               همه اخبار ←
             </button>
           }
         />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {CATEGORIES.map((cat) => {
-            const items = data.top.filter((a) => a.category === cat.id);
-            return (
-              <div key={cat.id} className="panel flex flex-col overflow-hidden">
-                {/* سربرگ آرام: کاشی آیکون رنگ دسته + شمارنده */}
-                <button
-                  onClick={() => onNavigate({ tab: "news", newsFilter: { category: cat.id } })}
-                  className="flex w-full items-center justify-between px-4 py-3 transition hover:bg-white/[0.03]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span
-                      className="icon-tile h-9 w-9"
-                      style={{ backgroundColor: `${cat.accent}14`, borderColor: `${cat.accent}2e`, color: cat.accent }}
-                    >
-                      <Icon name={CATEGORY_ICON[cat.id] ?? "info"} className="h-4.5 w-4.5" strokeWidth={1.6} />
-                    </span>
-                    <span className="text-sm font-bold text-ink">{cat.label}</span>
-                  </span>
-                  <span className="tnum rounded-full border border-line bg-panel2/70 px-2 py-0.5 text-[11px] text-ink2">
-                    {faNum(countMap[cat.id] ?? 0)} خبر
-                  </span>
-                </button>
-                <div className="flex flex-1 flex-col divide-y divide-line/60 border-t border-line/60">
-                  {items.length === 0 ? (
-                    <p className="p-4 text-xs text-ink3">
-                      {empty ? "رادار در حال دریافت اولین اخبار است…" : "خبری در این دسته هنوز ثبت نشده."}
-                    </p>
-                  ) : (
-                    items.map((a) => (
-                      // ردیف‌های با خط رنگی دسته — «بهتر دیده بشه از کدوم بخش هست»
-                      <a
-                        key={a.id}
-                        href={a.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex gap-3 border-s-2 p-3 transition hover:bg-white/[0.03]"
-                        style={{ borderInlineStartColor: `${cat.accent}66` }}
-                      >
-                        {a.imageUrl && (
-                          <SmartImage
-                            src={a.imageUrl}
-                            className="h-12 w-16 shrink-0 rounded-md"
-                            gradient={cat.color}
-                            icon={CATEGORY_ICON[cat.id] ?? "news"}
-                            label={a.source}
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div
-                            dir={a.language === "fa" ? "rtl" : "ltr"}
-                            className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink2 group-hover:text-ink"
-                          >
-                            {a.title}
-                          </div>
-                          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px]">
-                            <span className="shrink-0 font-semibold" style={{ color: cat.accent }}>
-                              {a.source}
-                            </span>
-                            <span className="shrink-0 text-ink3">·</span>
-                            <TimeAgo date={a.publishedAt} />
-                          </div>
-                        </div>
-                      </a>
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        <div className="hscroll pb-1">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => onNavigate({ tab: "news", newsFilter: { category: cat.id } })}
+              className="cat-tile"
+              title={`${cat.label} — ${faNum(countMap[cat.id] ?? 0)} خبر`}
+            >
+              {/* نقطهٔ رنگ دسته — تنها رنگ مجاز در این ریل */}
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: cat.accent, boxShadow: `0 0 8px ${cat.accent}55` }} />
+              <span className="text-xs font-bold text-ink">{cat.label}</span>
+              <span className="tnum rounded-full border border-line bg-panel2/70 px-1.5 py-px text-[10px] text-ink2">
+                {faNum(countMap[cat.id] ?? 0)}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -553,9 +499,17 @@ export default function DashboardView({
           </ul>
         </div>
         <div className="min-w-0 lg:col-span-3">
-          <SectionTitle icon="news" title="تازه‌ترین‌ها" />
+          <SectionTitle
+            icon="news"
+            title="تازه‌ترین‌ها"
+            action={
+              <button onClick={() => onNavigate({ tab: "news" })} className="text-xs font-semibold text-emerald-400 hover:underline">
+                همه اخبار ←
+              </button>
+            }
+          />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {latest.slice(0, 9).map((a) => (
+            {latest.slice(0, 6).map((a) => (
               <NewsCard key={a.id} article={a} />
             ))}
           </div>

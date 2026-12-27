@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /* ============================================================
-   رادار جهان — سیستم طراحی v3 «شفق رادار» (Aurora Radar)
+   رادار جهان — سیستم طراحی v4 «کنسول آرام» (Aurora Radar v4)
    ------------------------------------------------------------
-   اصول:
-   ۱) سطوح تیره و آرام — رنگ فقط با معنا (برند، زنده، دسته)
-   ۲) خط مویی + عمق لایه‌ای (سایه e1/e2/e3) به‌جای کادرهای پررنگ
-   ۳) شبکهٔ فاصلهٔ ۸pt و شعاع‌های یکدست (soft / card / xl)
-   ۴) تایپوگرافی وزیرمتن با مقیاس مشخص (display/h1/h2/body/caption)
-   ۵) حرکت کنترل‌شده ۱۴۰–۳۲۰ms با منحنی Swift-Out + احترام به reduced-motion
-   کلاس‌های خودکار از توکن‌ها: bg-panel، border-line، text-ink2، rounded-card و…
+   ویرایش v4 — اصول تازه روی پایهٔ v3:
+   ۶) سلسله‌مراتب اول: داشبورد = کنترل مرکزی؛ جزئیات به تب‌ها می‌رود
+   ۷) پنل قهرمان (.panel-strong) + میدان شفق متحرک فقط در نقاط هویتی
+   ۸) تاریخِ امروز طلایی (.gold-text) — امضای بصری تقویم
+   ۹) ریل فشردهٔ دسته‌ها (.cat-tile) به‌جای شبکهٔ ۱۵ کارتی (کاهش شلوغی)
+   مراجع طراحی: ui.shadcn.com/docs/theming (توکن‌های معنایی CSS) ·
+   vercel.com/geist (لایه‌بندی/کنتراست در داشبورد تیره)
    ============================================================ */
 @theme {
   /* — سطوح و خطوط — */
@@ -23,7 +23,7 @@
   /* — متن — */
   --color-ink: #eef2f9;
   --color-ink2: #9aa6bd;
-  --color-ink3: #65728d;
+  --color-ink3: #7d8ba6; /* کف AA برای متن کوچک — ممیزی ۲۷ دسامبر (قبلاً 65728d با کنتراست 3.97:1) */
 
   /* — رنگ‌های معنایی — */
   --color-brand: #34d399; /* سبز رادار — کنش اصلی */
@@ -38,12 +38,15 @@
   --radius-card: 1rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
 
   /* — سایه‌ها (عمق لایه‌ای) — */
   --shadow-e1: 0 1px 2px rgba(2, 6, 17, 0.55), 0 10px 28px -18px rgba(2, 6, 17, 0.75);
   --shadow-e2: 0 2px 6px rgba(2, 6, 17, 0.5), 0 18px 44px -18px rgba(2, 6, 17, 0.8);
   --shadow-e3: 0 32px 90px -24px rgba(0, 0, 0, 0.75), 0 4px 16px rgba(2, 6, 17, 0.6);
   --shadow-glow: 0 8px 24px -8px rgba(16, 185, 129, 0.45);
+  --shadow-glow-soft: 0 6px 18px -6px rgba(45, 212, 191, 0.35);
+  --shadow-gold: 0 10px 26px -12px rgba(251, 191, 36, 0.45);
 
   /* — فونت — */
   --font-sans: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
@@ -121,6 +124,75 @@ body > footer { margin-top: auto; }
     border-color: rgba(52, 211, 153, 0.32);
     box-shadow: var(--shadow-e2), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(52, 211, 153, 0.08);
   }
+
+  /* پنل قهرمان (v4) — رنگ‌شوی شفق در سطح + خط پررنگ‌تر؛ برای هیرو و کنسول‌ها */
+  .panel-strong {
+    background:
+      radial-gradient(560px 240px at 12% 0%, rgba(52, 211, 153, 0.09), transparent 65%),
+      radial-gradient(520px 260px at 88% 4%, rgba(56, 189, 248, 0.08), transparent 62%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+      var(--color-panel);
+    border: 1px solid var(--color-line-2);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-e2), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(52, 211, 153, 0.05);
+  }
+
+  /* میدان شفق متحرک (v4) — دو لکهٔ نور آرام در پس‌زمینهٔ هیرو؛ سبک و reduced-motion friendly */
+  .aurora-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .aurora-field::before,
+  .aurora-field::after {
+    content: "";
+    position: absolute;
+    width: 30rem;
+    height: 30rem;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: 0.5;
+    animation: aurora-drift 24s ease-in-out infinite alternate;
+  }
+  .aurora-field::before { top: -12rem; inset-inline-start: -8rem; background: radial-gradient(closest-side, rgba(45, 212, 191, 0.22), transparent); }
+  .aurora-field::after { top: -10rem; inset-inline-end: -7rem; background: radial-gradient(closest-side, rgba(56, 189, 248, 0.18), transparent); animation-delay: -12s; }
+  @keyframes aurora-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(5rem, 1.5rem, 0) scale(1.15); }
+  }
+
+  /* جداکنندهٔ درخشان (v4) — برای فوتر و مرز بخش‌های مهم */
+  .divider-glow {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.45) 28%, rgba(56, 189, 248, 0.35) 62%, transparent);
+  }
+
+  /* متن طلایی (v4) — تاریخ امروز و نشان‌های ویژه */
+  .gold-text {
+    background: linear-gradient(180deg, #fde68a 8%, #fbbf24 58%, #d97706 105%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* کاشی دسته (v4) — ریل فشردهٔ دسته‌بندی‌ها */
+  .cat-tile {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--color-line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)), var(--color-panel);
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+    transition: border-color 0.15s var(--ease-swift), background 0.15s var(--ease-swift), transform 0.15s var(--ease-swift), box-shadow 0.15s var(--ease-swift);
+  }
+  .cat-tile:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-line-2);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: var(--shadow-glow-soft);
+  }
+
+  /* پیوند فوتر (v4) */
+  .footer-link { color: var(--color-ink2); transition: color 0.15s var(--ease-swift); }
+  .footer-link:hover { color: #6ee7b7; }
 
   /* کاشی آیکون — قاب یکدست آیکون‌ها در فهرست‌ها و سربرگ‌ها */
   .icon-tile {
@@ -247,10 +319,11 @@ body > footer { margin-top: auto; }
   .tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--color-ink); }
   .tab-on,
   .tab-on:hover {
-    background: rgba(52, 211, 153, 0.13);
-    border-color: rgba(52, 211, 153, 0.35);
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.17), rgba(45, 212, 191, 0.09));
+    border-color: rgba(52, 211, 153, 0.42);
     color: #6ee7b7;
     font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.1), 0 4px 14px -6px rgba(16, 185, 129, 0.45);
   }
 
   /* اسکلت شیمردار */
@@ -360,6 +433,8 @@ body > footer { margin-top: auto; }
   .live-dot,
   .logo-sweep,
   .fade-up { animation: none !important; }
+  .aurora-field::before,
+  .aurora-field::after { animation: none !important; }
   .skeleton::after { animation: none !important; }
   .panel-hover:hover { transform: none; }
   * { transition-duration: 0.01ms !important; }

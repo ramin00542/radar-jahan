@@ -1,20 +1,19 @@
+# رادار جهان — پروکسی لبه (Caddy)
+# ممیزی ۲۷ دسامبر ۲۰۲۶: بلوک XTransformPort حذف شد — پیش از آن هر بازدیدکننده می‌توانست
+# با کوئری ?XTransformPort=<port> به هر سرویس داخلی localhost پروکسی کند.
+# هدرهای امنیتی (nosniff، Referrer-Policy، X-Frame-Options و…) در next.config.ts تنظیم
+# می‌شوند و از همین پروکسی عبور می‌کنند. با ثبت دامنه و DNS، بلوک TLS را اضافه کنید.
 :81 {
-	@transform_port_query {
-		query XTransformPort=*
-	}
-
-	handle @transform_port_query {
-		reverse_proxy localhost:{query.XTransformPort} {
-			header_up Host {host}
-			header_up X-Forwarded-For {remote_host}
-			header_up X-Forwarded-Proto {scheme}
-			header_up X-Real-IP {remote_host}
-		}
+	# سقف حجم درخواست — محافظت در برابر پست‌های بزرگ
+	request_body {
+		max_size 2MB
 	}
 
 	handle {
 		reverse_proxy localhost:3000 {
 			header_up Host {host}
+			# بازنویسی صریح X-Forwarded-For با remote_host واقعی — مقدار جعلی کلاینت دور ریخته
+			# می‌شود (ضد جعل IP در rate limit مسیر /api/news/refresh)
 			header_up X-Forwarded-For {remote_host}
 			header_up X-Forwarded-Proto {scheme}
 			header_up X-Real-IP {remote_host}

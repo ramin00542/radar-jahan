@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "source": "سایت‌های رسمی رویدادها",
+  "extractedAt": "2026-10-12T11:25:55.290Z",
+  "dated": 4,
+  "count": 8
+ },
+ "events": [
+  {
+   "id": "gamescom",
+   "titleFa": "گیمزکام (کلن)",
+   "titleEn": "gamescom",
+   "officialUrl": "https://www.gamescom.global/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/Gamescom",
+   "dateText": "gamescom 2027: The world’s biggest event for computer and video games from 23-29 August 2027",
+   "isoStart": "2027-08-23",
+   "dateSourceLabel": "سایت رسمی رویداد (بازیابی خودکار هفتگی)",
+   "reliability": "official",
+   "fetchedAt": "2026-10-12T11:25:54.175Z"
+  },
+  {
+   "id": "tga",
+   "titleFa": "جوایز بازی (The Game Awards)",
+   "titleEn": "The Game Awards",
+   "officialUrl": "https://thegameawards.com/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/The_Game_Awards",
+   "dateText": "The Game Awards - December 10, 2026",
+   "isoStart": "2026-12-10",
+   "dateSourceLabel": "سایت رسمی رویداد (بازیابی خودکار هفتگی)",
+   "reliability": "official",
+   "fetchedAt": "2026-10-12T11:25:54.574Z"
+  },
+  {
+   "id": "steam-next-fest",
+   "titleFa": "جشن دموهای رایگان استیم (Steam Next Fest)",
+   "titleEn": "Steam Next Fest",
+   "officialUrl": "https://store.steampowered.com/sale/nextfest",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/Steam_(service)",
+   "dateText": "October 19 through 26",
+   "isoStart": "2026-10-19",
+   "dateSourceLabel": "سایت رسمی رویداد (بازیابی خودکار هفتگی)",
+   "reliability": "official",
+   "fetchedAt": "2026-10-12T11:25:54.799Z"
+  },
+  {
+   "id": "sgf",
+   "titleFa": "سامر گیم فست",
+   "titleEn": "Summer Game Fest",
+   "officialUrl": "https://summergamefest.com/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/Summer_Game_Fest",
+   "dateText": "June 5, 2026",
+   "isoStart": "2026-06-05",
+   "dateSourceLabel": "سایت رسمی رویداد (بازیابی خودکار هفتگی)",
+   "reliability": "official",
+   "fetchedAt": "2026-10-12T11:25:55.290Z"
+  },
+  {
+   "id": "nintendo-direct",
+   "titleFa": "نینتندو دایرکت (پخش زندهٔ رسمی)",
+   "titleEn": "Nintendo Direct",
+   "officialUrl": "https://www.nintendo.com/nintendo-direct/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/Nintendo_Direct",
+   "dateText": null,
+   "isoStart": null,
+   "dateSourceLabel": "سایت رسمی رویداد",
+   "reliability": "official",
+   "noteFa": "زمان‌بندی هر پخش فقط از طریق کانال رسمی نینتندو اعلام می‌شود.",
+   "fetchedAt": "2026-10-12T11:25:55.290Z"
+  },
+  {
+   "id": "state-of-play",
+   "titleFa": "استیت آو پلی (سونی)",
+   "titleEn": "PlayStation State of Play",
+   "officialUrl": "https://blog.playstation.com/tag/state-of-play/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/PlayStation_(brand)",
+   "dateText": null,
+   "isoStart": null,
+   "dateSourceLabel": "سایت رسمی رویداد",
+   "reliability": "official",
+   "noteFa": "زمان‌بندی هر پخش فقط از طریق وبلاگ رسمی پلی‌استیشن اعلام می‌شود.",
+   "fetchedAt": "2026-10-12T11:25:55.290Z"
+  },
+  {
+   "id": "xbox-showcase",
+   "titleFa": "نمایشگاه ایکس‌باکس گیمز",
+   "titleEn": "Xbox Games Showcase",
+   "officialUrl": "https://news.xbox.com/",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/Xbox_Games_Showcase",
+   "dateText": null,
+   "isoStart": null,
+   "dateSourceLabel": "سایت رسمی رویداد",
+   "reliability": "official",
+   "noteFa": "زمان‌بندی فقط از طریق Xbox Wire (مرجع رسمی) اعلام می‌شود.",
+   "fetchedAt": "2026-10-12T11:25:55.290Z"
+  },
+  {
+   "id": "esports",
+   "titleFa": "رویدادهای ایسپورت (تقویم جهانی)",
+   "titleEn": "Esports events calendar",
+   "officialUrl": "https://liquipedia.net/",
+   "wikipediaUrl": null,
+   "dateText": null,
+   "isoStart": null,
+   "dateSourceLabel": "سایت رسمی رویداد",
+   "reliability": "community",
+   "noteFa": "تقویم ایسپورت به‌ازای هر بازی متفاوت است — از مرجع جامعه‌ای Liquipedia (CC BY-SA) دنبال کنید.",
+   "fetchedAt": "2026-10-12T11:25:55.290Z"
+  }
+ ]
+}

@@ -79,6 +79,8 @@ export default function NewsTicker({ items }: { items: TickerItem[] }) {
           className="ticker-viewport flex-1 overflow-hidden whitespace-nowrap"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
         >
           <div ref={trackRef} className="ticker-track-raf inline-flex items-center">
             {items.map((a) => (

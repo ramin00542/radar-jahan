@@ -15,7 +15,7 @@ export default function Logo({ className = "h-9 w-9" }: { className?: string }) 
       <defs>
         <radialGradient id="logo-bg" cx="0.5" cy="0.38" r="0.85">
           <stop offset="0" stopColor="#13233f" />
-          <stop offset="1" stopColor="#04060b" />
+          <stop offset="1" stopColor="#070b14" />
         </radialGradient>
         <linearGradient id="logo-ring" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#34d399" />
