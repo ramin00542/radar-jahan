@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, COUNTRY_FA, FEEDS } from "@/lib/feeds";
 import type { NewsItemDTO } from "@/lib/types";
 import NewsCard from "@/components/news/NewsCard";
 import RefreshButton from "@/components/common/RefreshButton";
 import TimeAgo from "@/components/common/TimeAgo";
 import { faNum } from "@/lib/format";
+import { loadBookmarks, toggleBookmark as toggleLocalBookmark } from "@/lib/bookmarks";
 import { useSettings } from "@/lib/settings";
 import Icon, { CATEGORY_ICON } from "@/components/common/Icon";
 import { Empty, Skeleton } from "@/components/common/Bits";
@@ -40,6 +41,8 @@ export default function NewsBrowser({ initial }: { initial?: { category?: string
   const [bookmarked, setBookmarked] = useState<Set<number>>(new Set());
   const [view, setView] = useState<"grid" | "list">("grid");
 
+  // «نمایش خبرهای بیشتر» صفحهٔ بعد را به فهرست فعلی اضافه می‌کند، نه جایگزین
+  const appendRef = useRef(false);
   const load = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({ category, lang: effectiveLang, country, q, page: String(page), limit: "36" });
@@ -47,10 +50,17 @@ export default function NewsBrowser({ initial }: { initial?: { category?: string
     try {
       const res = await fetch(`/api/news?${params}`, { cache: "no-store" });
       const json = (await res.json()) as ApiResponse;
-      setData(json);
+      setData((prev) => {
+        if (appendRef.current && prev && page > 1) {
+          const seen = new Set(prev.items.map((a) => a.id));
+          return { ...json, items: [...prev.items, ...json.items.filter((a) => !seen.has(a.id))] };
+        }
+        return json;
+      });
     } catch {
       // keep previous data on network error
     } finally {
+      appendRef.current = false;
       setLoading(false);
     }
   }, [category, effectiveLang, country, q, page, srcType]);
@@ -59,18 +69,17 @@ export default function NewsBrowser({ initial }: { initial?: { category?: string
     load();
   }, [load]);
 
+  // نشانک‌ها در مرورگر خود کاربر ذخیره می‌شوند، نه روی سرور
   useEffect(() => {
-    fetch("/api/bookmarks")
-      .then((r) => r.json())
-      .then((j: { items: { article: NewsItemDTO }[] }) => setBookmarked(new Set(j.items.map((i) => i.article.id))))
-      .catch(() => undefined);
+    setBookmarked(new Set(loadBookmarks().map((a) => a.id)));
   }, []);
 
-  // auto refresh every 2 minutes
+  // auto refresh every 2 minutes — فقط وقتی کاربر هنوز صفحهٔ اول است تا فهرستِ بازشده به‌هم نریزد
   useEffect(() => {
+    if (page !== 1) return;
     const t = setInterval(load, 120_000);
     return () => clearInterval(t);
-  }, [load]);
+  }, [load, page]);
 
   // کشورهای موجود در دسته‌بندی فعال (بر اساس منابع همان دسته)
   const availableCountries = useMemo(() => {
@@ -83,19 +92,10 @@ export default function NewsBrowser({ initial }: { initial?: { category?: string
     if (country !== "all" && !availableCountries.includes(country)) setCountry("all");
   }, [availableCountries, country]);
 
-  async function toggleBookmark(id: number) {
-    const res = await fetch("/api/bookmarks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ articleId: id }),
-    });
-    const j = (await res.json()) as { bookmarked: boolean };
-    setBookmarked((prev) => {
-      const n = new Set(prev);
-      if (j.bookmarked) n.add(id);
-      else n.delete(id);
-      return n;
-    });
+  function toggleBookmark(id: number) {
+    const article = data?.items.find((a) => a.id === id);
+    if (!article) return;
+    setBookmarked(new Set(toggleLocalBookmark(article).map((a) => a.id)));
   }
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
@@ -360,26 +360,30 @@ export default function NewsBrowser({ initial }: { initial?: { category?: string
         </div>
       )}
 
-      {/* Pagination */}
+      {/* نمایش خبرهای بیشتر — صفحهٔ بعد به فهرست اضافه می‌شود */}
       {data && totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2 text-sm">
-          <button
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="btn btn-ghost"
-          >
-            → قبلی
-          </button>
-          <span className="tnum text-ink2">
-            صفحه {faNum(page)} از {faNum(totalPages)}
+        <div className="flex flex-col items-center gap-2 pt-2">
+          {page < totalPages ? (
+            <button
+              disabled={loading}
+              onClick={() => {
+                appendRef.current = true;
+                setPage((p) => p + 1);
+              }}
+              className="btn btn-ghost px-5!"
+              aria-busy={loading}
+            >
+              <Icon name="list" className="h-4 w-4" />
+              {loading
+                ? "در حال دریافت…"
+                : `نمایش خبرهای بیشتر (صفحهٔ ${faNum(page + 1)} از ${faNum(totalPages)})`}
+            </button>
+          ) : (
+            <span className="text-xs text-ink3">به پایان فهرست رسیدید · {faNum(data.total.toLocaleString("en-US"))} خبر</span>
+          )}
+          <span className="tnum text-[11px] text-ink3">
+            {faNum(data.items.length)} خبر از {faNum(data.total.toLocaleString("en-US"))} نمایش داده شده
           </span>
-          <button
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="btn btn-ghost"
-          >
-            بعدی ←
-          </button>
         </div>
       )}
     </main>
