@@ -1,0 +1,21 @@
+# رادار جهان — اجرای production روی سرور شخصی (VPS)
+# 1) فایل .env کنار همین فایل بسازید و ADMIN_PASSWORD را در آن بگذارید.
+# 2) docker compose up -d --build
+# سایت روی پورت 3000 بالا می‌آید؛ برای دامنه و HTTPS جلوی آن Caddy بگذارید
+# (نمونه در docs/deployment.md).
+services:
+  radar:
+    build: .
+    container_name: radar-jahan
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: file:/app/data/radar.db
+    ports:
+      - "3000:3000"
+    volumes:
+      # دیتابیس SQLite این‌جا می‌ماند و با آپدیت کانتینر پاک نمی‌شود
+      - radar-data:/app/data
+
+volumes:
+  radar-data:
