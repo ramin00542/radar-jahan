@@ -8,13 +8,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
-    # آپدیت ماژور Prisma باید دستی و هم‌زمان برای CLI و client انجام شود؛
-    # Dependabot آن‌ها را جدا پیشنهاد می‌دهد و ترکیب ناسازگار می‌سازد
-    # (نمونه: PR #2 — prisma 6→8 بدون @prisma/client).
+    # آپدیت‌های ماژور دستی بررسی می‌شوند، نه خودکار:
+    # - Prisma باید هم‌زمان برای CLI و @prisma/client آپدیت شود و Dependabot
+    #   آن‌ها را جدا پیشنهاد می‌دهد (نمونه: PR #2 — prisma 6→8 بدون client).
+    # - TypeScript و ESLint ماژور (PR #5 و #4) بدون CI سبز قابل اعتماد نیستند.
+    # minor و patch همچنان هفتگی و گروهی پیشنهاد می‌شوند.
     ignore:
-      - dependency-name: "prisma"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@prisma/client"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   # اکشن‌های CI (.github/workflows)
   - package-ecosystem: "github-actions"
