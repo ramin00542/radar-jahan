@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 </p>
                 <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                   <span className="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  به‌روزرسانی خودکار هر ساعت
+                  به‌روزرسانی خودکار هر ۱۰ دقیقه
                 </div>
               </div>
 
