@@ -9,6 +9,7 @@ CREATE TABLE "news_articles" (
     "source_id" TEXT NOT NULL,
     "category" TEXT NOT NULL,
     "language" TEXT NOT NULL DEFAULT 'en',
+    "country" TEXT,
     "published_at" DATETIME NOT NULL,
     "fetched_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -27,9 +28,26 @@ CREATE TABLE "news_sources" (
 );
 
 -- CreateTable
+CREATE TABLE "telegram_channels" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "language" TEXT NOT NULL DEFAULT 'fa',
+    "country" TEXT NOT NULL DEFAULT 'iran',
+    "enabled" BOOLEAN NOT NULL DEFAULT true,
+    "addedBy" TEXT NOT NULL DEFAULT 'seed',
+    "subs" TEXT,
+    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "last_fetched_at" DATETIME,
+    "last_status" TEXT,
+    "last_count" INTEGER DEFAULT 0
+);
+
+-- CreateTable
 CREATE TABLE "calendar_events" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "calendar" TEXT NOT NULL,
+    "year" INTEGER,
     "month" INTEGER NOT NULL,
     "day" INTEGER NOT NULL,
     "title" TEXT NOT NULL,
@@ -37,7 +55,15 @@ CREATE TABLE "calendar_events" (
     "description" TEXT,
     "type" TEXT NOT NULL,
     "region" TEXT NOT NULL DEFAULT 'جهانی',
-    "emoji" TEXT
+    "emoji" TEXT,
+    "origin" TEXT NOT NULL DEFAULT 'seed',
+    "source_ref" TEXT,
+    "iso_date" TEXT,
+    "categories" TEXT,
+    "source_url" TEXT,
+    "reliability" TEXT,
+    "is_holiday" BOOLEAN,
+    "rule" TEXT
 );
 
 -- CreateTable
@@ -51,36 +77,20 @@ CREATE TABLE "on_this_day_cache" (
 );
 
 -- CreateTable
-CREATE TABLE "bookmarks" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "article_id" INTEGER NOT NULL,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "bookmarks_article_id_fkey" FOREIGN KEY ("article_id") REFERENCES "news_articles" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "telegram_channels" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "name" TEXT NOT NULL,
-    "category" TEXT NOT NULL,
-    "language" TEXT NOT NULL DEFAULT 'fa',
-    "country" TEXT NOT NULL DEFAULT 'iran',
-    "enabled" BOOLEAN NOT NULL DEFAULT true,
-    "added_by" TEXT NOT NULL DEFAULT 'seed',
-    "subs" TEXT,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "last_fetched_at" DATETIME,
-    "last_status" TEXT,
-    "last_count" INTEGER DEFAULT 0
-);
-
--- CreateTable
 CREATE TABLE "translation_cache" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "hash" TEXT NOT NULL,
     "src" TEXT NOT NULL,
     "fa" TEXT NOT NULL,
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CreateTable
+CREATE TABLE "bookmarks" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "article_id" INTEGER NOT NULL,
+    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "bookmarks_article_id_fkey" FOREIGN KEY ("article_id") REFERENCES "news_articles" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- CreateTable
@@ -99,10 +109,23 @@ CREATE INDEX "news_articles_category_idx" ON "news_articles"("category");
 CREATE INDEX "news_articles_published_at_idx" ON "news_articles"("published_at");
 
 -- CreateIndex
+CREATE INDEX "news_articles_category_published_at_idx" ON "news_articles"("category", "published_at");
+
+-- CreateIndex
+CREATE INDEX "news_articles_fetched_at_idx" ON "news_articles"("fetched_at");
+
+-- CreateIndex
 CREATE INDEX "calendar_events_calendar_month_day_idx" ON "calendar_events"("calendar", "month", "day");
+
+-- CreateIndex
+CREATE INDEX "calendar_events_iso_date_idx" ON "calendar_events"("iso_date");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "calendar_events_origin_iso_date_title_key" ON "calendar_events"("origin", "iso_date", "title");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "on_this_day_cache_month_day_lang_key" ON "on_this_day_cache"("month", "day", "lang");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "translation_cache_hash_key" ON "translation_cache"("hash");
+

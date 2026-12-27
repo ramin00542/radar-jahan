@@ -1,12 +1,12 @@
 # رادار جهان 🌍
 
-**رادار جهان** یک اپ تک‌صفحه‌ای فارسی (RTL) است که **تقویم چهارتمدنی، مناسبت‌های منبع‌دار، اخبار زنده و حالت گیمر** را در یک صفحه جمع می‌کند.
+**رادار جهان** یک اپ تک‌صفحه‌ای فارسی (RTL) است که **تقویم چندتمدنی، مناسبت‌های منبع‌دار، اخبار زنده و حالت گیمر** را در یک صفحه جمع می‌کند.
 
 > دادهٔ کاملاً واقعی: هیچ مناسبت، رویداد یا خبری از خود ساخته نشده؛ منبع هر آیتم در رابط کاربری دیده می‌شود و اختلاف منابع پنهان نمی‌شود.
 
 ## قابلیت‌ها
 
-- **تقویم چهارتمدنی:** شمسی (پیش‌فرض)، میلادی، قمری (ام‌القورا/جدولی)، عبری، چینی، شاهنشاهی (جلالی + ۱۱۸۰) — تبدیل محلی با `Intl.DateTimeFormat`، بدون API.
+- **تقویم چندتمدنی:** شمسی (پیش‌فرض)، میلادی، قمری (ام‌القورا/جدولی)، عبری، چینی، شاهنشاهی (جلالی + ۱۱۸۰) — تبدیل محلی با `Intl.DateTimeFormat`، بدون API.
 - **مناسبت‌ها (بخش ۱۰):** ۱۵ دسته، ۴۷۹ مناسبت Wikidata P837، تعطیلات رسمی ایران از time.ir (۳۶۵ روز، ۲۶ تعطیل)، فهرست روزبه‌روز ماه با ۴ تاریخ، جستجو/فیلتر چندانتخابی/کشور، اسکرول‌سینک، برچسب اعتبار منبع و «اختلاف منابع».
 - **«در چنین روزی»:** Wikipedia On This Day، اول فارسی و در نبودن داده انگلیسی + ترجمهٔ ماشینی با برچسب.
 - **اخبار:** ۱۱۲ فید RSS + کانال‌های تلگرام + GDELT، فیلتر کیفیت، حذف تکراری بین‌منبعی، نشانک.
@@ -17,9 +17,10 @@
 
 ```bash
 bun install
-cp .env.example .env          # DATABASE_URL را تنظیم کنید
-bun run db:push
-bun run dev                    # http://localhost:3000
+cp .env.example .env          # DATABASE_URL و ADMIN_PASSWORD را تنظیم کنید
+bunx prisma generate          # ساخت کلاینت Prisma برای کلون تازه
+bun run db:push               # هم‌گام‌سازی اسکیما با دیتابیس (بدون پرچم حذف داده)
+bun run dev                   # http://localhost:3000
 ```
 
 تست:
@@ -50,7 +51,7 @@ npx eslint .
 
 ## پشتهٔ فنی
 
-Next.js 16.1.3 (App Router، `standalone`) · React 19 · TypeScript 5 · Tailwind CSS 4 · Prisma 6 + SQLite · Bun · astronomy-engine (فاز ماه) · hls.js · Vazirmatn (self-hosted).
+Next.js 16 (App Router، `standalone`) · React 19 · TypeScript 5 · Tailwind CSS 4 · Prisma 6 + SQLite · Bun · astronomy-engine (فاز ماه) · hls.js · Vazirmatn (self-hosted).
 
 ## منابع و مجوز
 
@@ -60,5 +61,5 @@ Next.js 16.1.3 (App Router، `standalone`) · React 19 · TypeScript 5 · Tailwi
 
 ## وضعیت
 
-- سرور فعلی این محیط در حالت dev اجرا می‌شود (`PLAT-B09-001/002`) — جزئیات و برنامهٔ فیکس در [docs/known-issues.md](docs/known-issues.md).
+- استقرار production با بیلد `standalone` انجام می‌شود (`PLAT-B09-001/002` فیکس‌شده در ۲۴ دسامبر) — جزئیات در [docs/deployment.md](docs/deployment.md).
 - کلید پیش‌فرض ادمین حذف شد؛ `ADMIN_PASSWORD` در `.env` الزامی است (بدون آن پنل با ۵۰۳ پاسخ می‌دهد).

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Vazirmatn"; font-weight: 100 900; src: url("http://localhost:3000/fonts/Vazirmatn-var.woff2") format("woff2-variations"); }
+  :root {
+    --bg:#04060B; --panel:#0A0F19; --panel2:#0F1626; --line:#1B2537;
+    --ink:#EEF2F9; --ink2:#9AA6BD; --ink3:#65728D;
+    --brand:#34D399; --teal:#2DD4BF; --live:#38BDF8; --gold:#FBBF24; --gamer:#E879F9; --danger:#F87171;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Vazirmatn", sans-serif; background:
+    radial-gradient(900px 420px at 90% -10%, rgba(45,212,191,.10), transparent 60%),
+    radial-gradient(700px 380px at -5% 105%, rgba(52,211,153,.07), transparent 62%),
+    var(--bg); color:var(--ink); width:1600px; height:900px; overflow:hidden; }
+  .aurora { height:3px; background:linear-gradient(90deg, transparent 4%, #34d399 32%, #38bdf8 64%, transparent 96%); }
+  .wrap { padding:36px 60px 0; }
+  .hero { display:flex; justify-content:space-between; align-items:flex-start; }
+  .radar { width:150px; height:150px; border-radius:9999px; border:2.5px solid rgba(52,211,153,.8); position:relative;
+    background: radial-gradient(circle, rgba(52,211,153,.10), transparent 70%); }
+  .radar::before { content:""; position:absolute; inset:26px; border-radius:9999px; border:1.5px solid rgba(52,211,153,.4); }
+  .radar::after { content:""; position:absolute; inset:52px; border-radius:9999px; background:var(--brand); box-shadow:0 0 24px rgba(52,211,153,.6); }
+  .beam { position:absolute; width:50%; height:2.5px; background:linear-gradient(90deg, rgba(110,231,183,.95), transparent); top:50%; right:50%; transform-origin:right center; transform:rotate(145deg); border-radius:2px; }
+  .ping { position:absolute; width:12px; height:12px; border-radius:9999px; background:var(--brand); top:26px; right:38px; }
+  .ping.b { background:var(--live); top:96px; right:24px; width:9px; height:9px; }
+  h1 { font-size:52px; font-weight:900; letter-spacing:-.02em; }
+  .grad { background:linear-gradient(90deg,#34d399,#2dd4bf,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--brand); font-size:21px; font-weight:700; margin-top:8px; }
+  .en { color:var(--ink3); font-size:13px; margin-top:6px; direction:ltr; text-align:right; font-family:system-ui; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 22px; box-shadow:0 1px 2px rgba(2,6,17,.55), 0 10px 28px -18px rgba(2,6,17,.75); }
+  .card h2 { font-size:17px; font-weight:800; display:flex; justify-content:space-between; align-items:baseline; }
+  .card h2 span.en { font-size:10.5px; }
+  .palette { margin-top:22px; display:grid; grid-template-columns:repeat(13, 1fr); gap:9px; }
+  .sw { border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+  .sw .c { height:44px; }
+  .sw .n { padding:5px 8px; font-size:11px; color:var(--ink2); font-weight:600; direction:ltr; text-align:left; }
+  .sw .h { padding:0 8px 6px; font-size:9.5px; color:var(--ink3); direction:ltr; text-align:left; font-family:system-ui; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:22px; }
+  .swatchbtns { display:flex; flex-direction:column; gap:12px; }
+  .btnp { display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#34d399,#2dd4bf); color:#052E22; font-weight:700; font-size:13.5px; padding:10px 20px; border-radius:12px; white-space:nowrap; box-shadow:0 8px 24px -8px rgba(16,185,129,.45); }
+  .btng { display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,.045); border:1px solid var(--line); color:var(--ink2); font-weight:600; font-size:13.5px; padding:10px 20px; border-radius:12px; white-space:nowrap; }
+  .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink2); border-radius:9999px; padding:5px 12px; font-size:12px; width:max-content; }
+  .chip.on { background:rgba(52,211,153,.13); border-color:rgba(52,211,153,.42); color:#6ee7b7; font-weight:600; box-shadow:0 0 0 1px rgba(52,211,153,.1); }
+  .tile { width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.04); display:grid; place-items:center; }
+  .tile .dot { width:16px; height:16px; border-radius:9999px; background:var(--brand); }
+  .type { display:flex; flex-direction:column; gap:8px; }
+  .radii { display:flex; gap:18px; margin-top:14px; }
+  .r { text-align:center; font-size:10px; color:var(--ink3); }
+  .r .box { width:52px; height:52px; border:2px solid var(--brand); background:rgba(52,211,153,.06); margin-bottom:6px; }
+  .motion-row { display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; border-bottom:1px dashed rgba(27,37,55,.7); }
+  .motion-row:last-of-type { border-bottom:none; }
+  .ms { color:var(--brand); font-weight:800; font-size:14px; direction:ltr; }
+  .grid8 { display:flex; gap:8px; align-items:flex-end; margin-top:16px; }
+  .g { background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:4px; }
+  .foot { position:absolute; bottom:22px; left:60px; right:60px; display:flex; justify-content:space-between; color:var(--ink2); font-size:14px; }
+  .foot .l { color:var(--ink3); font-size:11px; direction:ltr; }
+</style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>رادار <span class="grad">جهان</span></h1>
+        <div class="sub">سیستم طراحی نسخهٔ ۳ — «شفق رادار»</div>
+        <div class="en">Aurora Radar · Design System v3 · RTL-first · Vazirmatn</div>
+      </div>
+      <div class="radar"><span class="beam"></span><span class="ping"></span><span class="ping b"></span></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>پالت رنگ معنایی <span class="en">Semantic palette — design/tokens.json</span></h2>
+      <div class="palette" id="palette"></div>
+    </div>
+
+    <div class="row2">
+      <div class="card">
+        <h2>اجزای واحد <span class="en">Core components</span></h2>
+        <div style="display:flex; gap:26px; margin-top:16px;">
+          <div class="swatchbtns">
+            <div class="btnp">دکمهٔ اصلی</div>
+            <div class="btng">دکمهٔ فرعی</div>
+            <div class="chip">چیپ فیلتر</div>
+            <div class="chip on">چیپ فعال</div>
+            <div class="tile"><span class="dot"></span></div>
+          </div>
+          <div class="type">
+            <div style="font-size:30px; font-weight:900;">عنوان نمایشی ۳۴</div>
+            <div style="font-size:19px; font-weight:800;">عنوان بخش — H2</div>
+            <div style="font-size:14px; color:var(--ink2); line-height:1.7;">متن بدنهٔ فارسی — وزیرمتن · ارقام ۱۲۳۴۵۶۷۸۹۰</div>
+            <div style="font-size:12px; color:var(--ink3);">زیرنویس کوچک · Caption 12</div>
+            <div style="font-size:11px; color:var(--ink3); direction:ltr; text-align:left;">Aa 1234567890 — tabular nums</div>
+          </div>
+          <div>
+            <div style="font-size:13px; color:var(--ink2); font-weight:700;">شعاع‌ها</div>
+            <div class="radii" id="radii"></div>
+            <div style="margin-top:18px; background:rgba(255,255,255,.02); border:1px solid var(--line); border-radius:16px; padding:12px 16px;">
+              <div style="font-size:13px; font-weight:700;">کارت پایه</div>
+              <div style="font-size:10.5px; color:var(--ink3); direction:ltr; text-align:left;">panel · line · shadow e1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>حرکت و شبکهٔ فاصله <span class="en">Motion &amp; 8pt spacing grid</span></h2>
+        <div style="margin-top:10px;">
+          <div class="motion-row"><span class="ms">140ms</span><span style="color:var(--ink2); font-size:13px;">hover چیپ و دکمه — micro</span></div>
+          <div class="motion-row"><span class="ms">220ms</span><span style="color:var(--ink2); font-size:13px;">کارت‌ها و شیت — standard</span></div>
+          <div class="motion-row"><span class="ms">320ms</span><span style="color:var(--ink2); font-size:13px;">ورود بخش‌ها — emphasis</span></div>
+          <div class="motion-row"><span class="ms">Swift-Out</span><span style="color:var(--ink2); font-size:13px; direction:ltr;">cubic-bezier(0.22, 1, 0.36, 1)</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--ink2); font-weight:700; margin-top:22px;">شبکهٔ پایهٔ ۸ پیکسل</div>
+        <div class="grid8" id="grid8"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>رادار جهان · اخبار زندهٔ جهان + تقویم همهٔ تمدن‌ها</div>
+    <div class="l">v3 · aurora/radar identity · 2026-12</div>
+  </div>
+
+<script>
+  const P = [
+    ["bg","#04060B"],["panel","#0A0F19"],["panel2","#0F1626"],["panel3","#16202F"],["line","#1B2537"],
+    ["ink","#EEF2F9"],["ink2","#9AA6BD"],["brand","#34D399"],["brand2","#2DD4BF"],["live","#38BDF8"],
+    ["gold","#FBBF24"],["gamer","#E879F9"],["danger","#F87171"]
+  ];
+  document.getElementById("palette").innerHTML = P.map(([n,h]) =>
+    `<div class="sw"><div class="c" style="background:${h}"></div><div class="n">${n}</div><div class="h">${h}</div></div>`).join("");
+  document.getElementById("radii").innerHTML = [8,12,16,24].map(r =>
+    `<div class="r"><div class="box" style="border-radius:${r}px"></div>${r}px</div>`).join("");
+  document.getElementById("grid8").innerHTML = [4,8,12,16,20,24,32,40].map(g =>
+    `<div style="text-align:center; font-size:10px; color:#65728D;"><div class="g" style="width:${g*2.4}px; height:52px;"></div>${g}</div>`).join("");
+</script>
+</body>
+</html>

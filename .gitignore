@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — نمونهٔ متغیرها کامیت می‌شود، مقدار واقعی هرگز
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -46,11 +47,18 @@ local-*
 *.log
 dev.log
 dev.out.log
-test
-prompt
-
 server.log
-# Skills directory
+
+# runtime state اسکریپت‌های زیرساخت — شناسهٔ پروسه و لاگ هیچ‌وقت در مخزن نیست
+.zscripts/*.pid
+.zscripts/*.log
+
+# اسکراچ محلی sandbox — عمدی است، فایل سورس نامش را local-* نگذارید
+local-*
+.claude
+.z-ai-config
+
+# Skills directory — ابزار داخلی zcode، بخشی از اپ نیست
 /skills/
 
 # runtime data, local evidence and generated packages
@@ -68,3 +76,9 @@ upload/
 
 # design deliverables (regenerable via scripts/take-shots.mjs + scripts/board/brand-board.html)
 download/radar-jahan-design-v3/
+next-service-dist/
+
+# گزارش‌های تحویلی و دمو — محصول سند است، بخشی از کد اپ نیست
+download/*.docx
+download/*.pdf
+download/*.html

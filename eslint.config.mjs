@@ -8,45 +8,46 @@ const __dirname = dirname(__filename);
 
 const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
   rules: {
-    // TypeScript rules
-    "@typescript-eslint/no-explicit-any": "off",
-    "@typescript-eslint/no-unused-vars": "off",
+    // TypeScript rules — برگرداندن قواعد خاموش‌شده (ممیزی ۲۷ دسامبر): warn برای دید،
+    // error برای موارد ساختاری؛ lint سبز دیگر «بی‌معنا» نیست.
+    "@typescript-eslint/no-explicit-any": "warn",
+    "@typescript-eslint/no-unused-vars": ["warn", { args: "after-used", argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     "@typescript-eslint/no-non-null-assertion": "off",
-    "@typescript-eslint/ban-ts-comment": "off",
-    "@typescript-eslint/prefer-as-const": "off",
+    "@typescript-eslint/ban-ts-comment": "warn",
+    "@typescript-eslint/prefer-as-const": "warn",
     "@typescript-eslint/no-unused-disable-directive": "off",
-    
+
     // React rules
-    "react-hooks/exhaustive-deps": "off",
-    "react-hooks/purity": "off",
+    "react-hooks/exhaustive-deps": "warn",
+    "react-hooks/purity": "warn",
     // داده‌کاوی/فچ در useEffect الگوی عمدی این اپ است؛ setState در بدنه افکت لازمهٔ آن است
     "react-hooks/set-state-in-effect": "off",
     "react/no-unescaped-entities": "off",
-    "react/display-name": "off",
+    "react/display-name": "warn",
     "react/prop-types": "off",
     "react-compiler/react-compiler": "off",
-    
+
     // Next.js rules
-    "@next/next/no-img-element": "off",
-    "@next/next/no-html-link-for-pages": "off",
-    
+    "@next/next/no-img-element": "off", // SmartImage کنترل کامل خطا/پلیس‌هولدر دارد؛ مهاجرت به next/image در P2
+    "@next/next/no-html-link-for-pages": "error",
+
     // General JavaScript rules
-    "prefer-const": "off",
-    "no-unused-vars": "off",
-    "no-console": "off",
-    "no-debugger": "off",
-    "no-empty": "off",
-    "no-irregular-whitespace": "off",
-    "no-case-declarations": "off",
-    "no-fallthrough": "off",
-    "no-mixed-spaces-and-tabs": "off",
-    "no-redeclare": "off",
-    "no-undef": "off",
-    "no-unreachable": "off",
-    "no-useless-escape": "off",
+    "prefer-const": "warn",
+    "no-console": "off", // لاگ ساختاریافته در lib بخشی از طراحی است
+    "no-debugger": "warn",
+    "no-empty": "warn",
+    "no-irregular-whitespace": "warn",
+    "no-case-declarations": "warn",
+    "no-fallthrough": "error",
+    "no-mixed-spaces-and-tabs": "error",
+    "no-redeclare": "error",
+    "no-unreachable": "error",
+    "no-useless-escape": "error",
+    "no-undef": "off", // در فایل‌های TS خود TypeScript بررسی می‌کند (قاعدهٔ رسمی eslint-config-next)
+    "no-unused-vars": "off", // نسخهٔ @typescript-eslint همان قاعده بالا فعال است
   },
 }, {
-  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "upload/**", "scripts/**", "tests/**"]
+  ignores: ["node_modules/**", "next-service-dist/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "upload/**", "scripts/**", "tests/**"]
 }];
 
 export default eslintConfig;

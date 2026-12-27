@@ -53,7 +53,9 @@ export default function AppShell({ initialDashboard }: { initialDashboard: Dashb
     try {
       // فیلتر زبان سراسری روی کل داشبورد اعمال می‌شود
       const res = await fetch(`/api/dashboard${scope === "fa" ? "?lang=fa" : ""}`, { cache: "no-store" });
-      const json = (await res.json()) as DashboardData;
+      if (!res.ok) return; // پاسخ خطای API هرگز به‌جای دادهٔ داشبورد ست نمی‌شود (ممیزی ۲۷ دسامبر)
+      const json = (await res.json()) as DashboardData | null;
+      if (!json || typeof json !== "object" || typeof json.sourcesCount !== "number") return; // شکل نامعتبر → دادهٔ قبلی می‌ماند
       setDashboard(json);
     } catch {
       // keep old data
@@ -91,12 +93,24 @@ export default function AppShell({ initialDashboard }: { initialDashboard: Dashb
               </span>
             </button>
 
-            {/* ناوبری اصلی دسکتاپ — کپسول یکپارچه */}
+            {/* ناوبری اصلی دسکتاپ — کپسول یکپارچه؛ دو گروه: اصلی و ابزارها (v4) */}
             <nav
               className="hidden items-center gap-0.5 rounded-full border border-line/70 bg-white/[0.03] p-1 md:flex"
               aria-label="ناوبری اصلی"
             >
-              {TABS.map((l) => (
+              {TABS.slice(0, 3).map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => navigate({ tab: l.id })}
+                  aria-current={tab === l.id ? "page" : undefined}
+                  className={`tab rounded-full ${tab === l.id ? "tab-on" : ""}`}
+                >
+                  <Icon name={l.icon} className="h-4 w-4" />
+                  {l.label}
+                </button>
+              ))}
+              <span className="mx-1 h-5 w-px self-center bg-line/90" aria-hidden="true" />
+              {TABS.slice(3).map((l) => (
                 <button
                   key={l.id}
                   onClick={() => navigate({ tab: l.id })}
@@ -187,6 +201,8 @@ export default function AppShell({ initialDashboard }: { initialDashboard: Dashb
                   <Icon name={l.icon} className="h-[18px] w-[18px]" />
                 </span>
                 <span className="truncate">{l.short}</span>
+                {/* نشانگر فعال — خط کوچک زیر برچسب (v4) */}
+                <span className={`h-0.5 w-5 rounded-full transition ${on ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" : "bg-transparent"}`} />
               </button>
             );
           })}

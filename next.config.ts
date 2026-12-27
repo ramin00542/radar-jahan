@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   reactStrictMode: true,
+  // هدرهای امنیتی پایه (ممیزی ۲۷ دسامبر ۲۰۲۶) — در هر پاسخ و از هر مسیری که سرو شود.
+  // CSP سخت‌گیرانه به nonce در SSR نیاز دارد و به سطح P2 نقشهٔ راه موکول شده است.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

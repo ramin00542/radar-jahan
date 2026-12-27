@@ -26,6 +26,10 @@ model NewsArticle {
 
   @@index([category])
   @@index([publishedAt])
+  // پرس‌وجوی محتمل: فیلتر دسته + مرتب‌سازی زمان انتشار (ممیزی ۲۷ دسامبر)
+  @@index([category, publishedAt])
+  // پاک‌سازی/آمار بر اساس زمان واکشی
+  @@index([fetchedAt])
   @@map("news_articles")
 }
 
