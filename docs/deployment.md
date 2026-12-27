@@ -1,5 +1,32 @@
 # استقرار
 
+## راه پیشنهادی: Docker روی سرور شخصی (VPS)
+
+این برنامه سرور Node و دیتابیس SQLite فایلی دارد و زمان‌بند داخلی‌اش باید همیشه روشن باشد؛
+پس روی هاست استاتیک (Cloudflare Pages، GitHub Pages) یا سرورلس (Vercel) درست کار نمی‌کند.
+جای درستش یک VPS ارزان (۱ تا ۲ گیگ رم کافی است) یا PaaS با دیسک ماندگار است.
+
+```bash
+git clone https://github.com/ramin00542/radar-jahan.git
+cd radar-jahan
+cp .env.example .env   # ADMIN_PASSWORD را در .env بگذارید
+docker compose up -d --build
+```
+
+- سایت روی `http://<IP-سرور>:3000` بالا می‌آید.
+- دیتابیس در volume به نام `radar-data` می‌ماند و با آپدیت کانتینر پاک نمی‌شود.
+- آپدیت نسخهٔ تازه: `git pull && docker compose up -d --build`
+- برای دامنه و HTTPS جلوی آن Caddy بگذارید:
+
+```caddy
+radar.example.com {
+    reverse_proxy localhost:3000
+}
+```
+
+Caddy خودش گواهی TLS می‌گیرد و تمدید می‌کند؛ DNS دامنه را به IP سرور وصل کنید.
+
+
 ## پیش‌نیازها
 
 - Node.js ≥ 20.9 یا Bun
@@ -65,13 +92,9 @@ cp -r public next-service-dist/
 
 ## پروکسی (Caddy)
 
-`Caddyfile` روی `:81`:
-
-- درخواست با query `XTransformPort` → پراکسی به همان پورت (استفادهٔ داخلی).
-- بقیه → `localhost:3000`.
-- هدرها: `Host`، `X-Forwarded-For {remote_host}`، `X-Forwarded-Proto`، `X-Real-IP`.
-
-برای production عمومی، TLS را در Caddy فعال کنید (`radar.example.com { reverse_proxy localhost:3000 }`).
+`Caddyfile` مخزن روی `:81` به `localhost:3000` پراکسی می‌کند، سقف حجم درخواست دارد و
+`X-Forwarded-For`/`X-Real-IP` را از IP واقعی بازنویسی می‌کند. برای production عمومی
+دامنه را در Caddy بگذارید تا TLS خودکار فعال شود (`radar.example.com { reverse_proxy localhost:3000 }`).
 
 ## داده و پشتیبان‌گیری
 
