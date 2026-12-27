@@ -1,12 +1,13 @@
 import { db } from "@/lib/db";
 import { fnv1aHex } from "@/lib/hash";
 import { allOccasionRows, SEED_SOURCE_URLS } from "@/lib/occasions";
-import { getDayInfo, hebrewMonthNumber, icuParts, toUTCDate, type Ymd, ymdToString, addDays, fromCalendar } from "@/lib/calendars";
+import { getDayInfo, hebrewMonthNumber, icuParts, toUTCDate, type Ymd, ymdToString, fromCalendar } from "@/lib/calendars";
 import type { CalendarEvent, Prisma } from "@prisma/client";
 import { translateBatchToPersian } from "@/lib/translate";
 import { iranOccasionRows, iranHolidays as iranHolidaysOf, iranHijri } from "@/lib/iran-calendar";
 import { normalizeFa } from "@/lib/news-quality";
 import { defaultSource, deriveCategories } from "@/lib/occasion-categories";
+import { readJsonLimited } from "@/lib/fetch-limited";
 
 /**
  * Seed مناسبت‌ها نسخه‌بندی‌شده است: هرگاه محتوای occasions.ts تغییر کند
@@ -212,7 +213,7 @@ async function fetchWikiFeed(lang: string, mm: string, dd: string): Promise<Wiki
       });
       clearTimeout(t);
       if (!res.ok) continue;
-      const json = (await res.json()) as WikiResponse;
+      const json = (await readJsonLimited(res, 3_000_000)) as WikiResponse;
       if (hasWikiData(json)) return json;
     } catch {
       continue;
@@ -399,7 +400,7 @@ async function fetchAladhan(year: number): Promise<ReligiousItem[]> {
     const res = await fetch("https://api.aladhan.com/v1/specialDays", { signal: controller.signal, cache: "no-store" });
     clearTimeout(t);
     if (!res.ok) return out;
-    const json = (await res.json()) as { data?: { month: number; day: number; name: string }[] };
+    const json = (await readJsonLimited(res, 3_000_000)) as { data?: { month: number; day: number; name: string }[] };
     const main = (json.data ?? []).filter(
       (d) => /Eid|Ashura|Arba|Arabaeen|Mawlid|Araf|Ramadan|Ghadir|Isra|Miraj|Laylat|New Year|Hijri/i.test(d.name) && !/Urs|Birth of|Death of/i.test(d.name),
     );
@@ -433,7 +434,7 @@ async function fetchHebcal(year: number): Promise<ReligiousItem[]> {
     const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     clearTimeout(t);
     if (!res.ok) return out;
-    const json = (await res.json()) as { items?: { date?: string; title?: string; category?: string }[] };
+    const json = (await readJsonLimited(res, 3_000_000)) as { items?: { date?: string; title?: string; category?: string }[] };
     for (const it of json.items ?? []) {
       if (!it.date || !it.title) continue;
       if (it.category && !/holiday|major/i.test(it.category)) continue;
@@ -492,7 +493,7 @@ export async function getPublicHolidaysForYear(year: number): Promise<PublicHoli
       });
       clearTimeout(t);
       if (!res.ok) return [] as PublicHoliday[];
-      const json = (await res.json()) as PublicHoliday[];
+      const json = (await readJsonLimited(res, 3_000_000)) as PublicHoliday[];
       return json.map((h) => ({ date: h.date, localName: h.localName, name: h.name, countryCode: cc, global: h.global }));
     }),
   );

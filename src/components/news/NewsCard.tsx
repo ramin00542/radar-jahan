@@ -51,7 +51,7 @@ export default function NewsCard({
       style={{ borderInlineStartColor: `${cat?.accent ?? "#475569"}55` }}
     >
       {showImg && (
-        <a href={article.url} target="_blank" rel="noopener noreferrer" className="block aspect-[16/9] overflow-hidden bg-panel2">
+        <a href={article.url} target="_blank" rel="noopener noreferrer" aria-label={article.title} className="block aspect-[16/9] overflow-hidden bg-panel2">
           <SmartImage
             src={article.imageUrl!}
             gradient={cat?.color}

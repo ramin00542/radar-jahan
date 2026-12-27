@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "bun@1.3.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9"
   },
   "description": "رادار جهان — رادار خبری زنده + تقویم چندتمدنی",
   "scripts": {

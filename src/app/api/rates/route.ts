@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/fetch-limited";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,7 @@ async function fetchJson(url: string): Promise<unknown> {
       },
     });
     if (!res.ok) throw new Error(`Status ${res.status}`);
-    return (await res.json()) as unknown;
+    return (await readJsonLimited(res, 1_000_000)) as unknown;
   } finally {
     clearTimeout(timer);
   }

@@ -119,6 +119,15 @@ export function parseYmd(s: string | null | undefined): Ymd | null {
   return { y, m: mo, d };
 }
 
+/** تاریخ میلادی واقعی و در بازه‌ی محصولی — برای ورودی API. */
+export function parseYmdStrict(s: string | null | undefined): Ymd | null {
+  const v = parseYmd(s);
+  if (!v || v.y < 1900 || v.y > 2100) return null;
+  const dt = new Date(Date.UTC(v.y, v.m - 1, v.d));
+  if (dt.getUTCFullYear() !== v.y || dt.getUTCMonth() !== v.m - 1 || dt.getUTCDate() !== v.d) return null;
+  return v;
+}
+
 export function ymdToString({ y, m, d }: Ymd): string {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }

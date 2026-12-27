@@ -13,6 +13,7 @@
  */
 import { db } from "@/lib/db";
 import { fnv1aLong } from "@/lib/hash";
+import { ENABLE_TRANSLATION } from "@/lib/env-flags";
 
 export interface TranslationResult {
   fa: string | null;
@@ -33,6 +34,7 @@ export async function translateToPersian(text: string): Promise<TranslationResul
  * متن‌های موجود در کش بدون فراخوانی LLM برمی‌گردند.
  */
 export async function translateBatchToPersian(texts: string[]): Promise<Record<string, string>> {
+  if (!ENABLE_TRANSLATION) return {};
   const unique = [...new Set(texts.map((t) => t.trim()).filter((t) => t.length >= 2))];
   if (unique.length === 0) return {};
 

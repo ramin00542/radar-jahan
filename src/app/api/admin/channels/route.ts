@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { CATEGORIES } from "@/lib/feeds";
+import { checkAdmin } from "@/lib/admin-auth";
 import {
   MAX_CHANNELS,
   addTelegramChannel,
@@ -20,67 +21,6 @@ export const maxDuration = 60;
  */
 
 const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.id as string));
-
-// ---------- Rate limit ورود: ۵ تلاش در دقیقه برای هر IP ----------
-const WINDOW_MS = 60_000;
-const loginHits = new Map<string, number[]>();
-
-/** شمارش تلاش‌های هر IP — تلاش موفق شمرده نمی‌شود تا قفل کردن خود ادمین ممکن نباشد */
-function isLoginRateLimited(ip: string, success: boolean): boolean {
-  const now = Date.now();
-  if (success) {
-    loginHits.delete(ip);
-    return false;
-  }
-  const arr = (loginHits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (arr.length >= 5) {
-    loginHits.set(ip, arr);
-    return true;
-  }
-  arr.push(now);
-  loginHits.set(ip, arr);
-  if (loginHits.size > 1_000) {
-    for (const [k, v] of loginHits) if (v.every((t) => now - t > WINDOW_MS)) loginHits.delete(k);
-  }
-  return false;
-}
-
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") ?? "unknown";
-}
-
-function checkAdmin(req: NextRequest): Response | null {
-  const ip = clientIp(req);
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || expected.length < 6) {
-    return Response.json(
-      { ok: false, message: "کلید مدیر تنظیم نشده است — ADMIN_PASSWORD را در .env قرار دهید." },
-      { status: 503 },
-    );
-  }
-  // سقف تلاش: ۵ تلاش ناموفق در دقیقه → ۴۲۹ تا پایان پنجره.
-  // ورود موفق شمارنده را پاک می‌کند تا ادمین واقعی هرگز قفل نشود (حمله‌کننده بدون کلید درست
-  // فقط IP خودش را محدود می‌کند).
-  if (isLoginRateLimited(ip, expected.length >= 6 && (req.headers.get("x-admin-key") ?? "") === expected)) {
-    return Response.json(
-      { ok: false, message: "تلاش‌های زیاد — یک دقیقه صبر کنید و دوباره امتحان کنید." },
-      { status: 429, headers: { "Retry-After": "60" } },
-    );
-  }
-  if (!(expected.length >= 6 && (req.headers.get("x-admin-key") ?? "") === expected)) {
-    return unauthorized();
-  }
-  return null;
-}
-
-function unauthorized() {
-  return Response.json(
-    { ok: false, message: "دسترسی مدیر نامعتبر است. کلید را دوباره وارد کنید." },
-    { status: 401 },
-  );
-}
 
 // ---------- GET: لیست کانال‌ها با وضعیت ----------
 export async function GET(req: NextRequest) {

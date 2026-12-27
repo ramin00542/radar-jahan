@@ -4,6 +4,7 @@ import { FEEDS, type Feed } from "@/lib/feeds";
 import { upsertArticles, upsertSourceStatus } from "@/lib/upsert";
 import { getActiveTelegramChannels, refreshTelegramChannels } from "@/lib/telegram";
 import { isLowValueNews } from "@/lib/news-quality";
+import { readJsonLimited, readTextLimited } from "@/lib/fetch-limited";
 
 type CustomItem = {
   "media:content"?: { $?: { url?: string } } | { $?: { url?: string } }[];
@@ -89,7 +90,7 @@ async function fetchFeed(feed: Feed): Promise<FetchResult> {
         },
       });
       if (!res.ok) throw new Error(`Status code ${res.status}`);
-      xml = await res.text();
+      xml = await readTextLimited(res, 5_000_000);
     } finally {
       clearTimeout(timer);
     }
@@ -171,7 +172,7 @@ async function fetchGdelt(): Promise<FetchResult> {
     const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`Status code ${res.status}`);
-    const json = (await res.json()) as { articles?: { url: string; title: string; seendate: string; socialimage?: string; language?: string; sourcecountry?: string; domain?: string }[] };
+    const json = (await readJsonLimited(res, 2_000_000)) as { articles?: { url: string; title: string; seendate: string; socialimage?: string; language?: string; sourcecountry?: string; domain?: string }[] };
     const rows = (json.articles ?? [])
       .map((a) => {
         if (!a.url || !a.title) return null;

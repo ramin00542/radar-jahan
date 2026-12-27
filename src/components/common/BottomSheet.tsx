@@ -36,8 +36,17 @@ export default function BottomSheet({
   // قفل اسکرول بدنه هنگام باز بودن + بستن با Escape
   useEffect(() => {
     if (!open) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    contentRef.current?.querySelector<HTMLElement>("button, [href], input, select, textarea, [tabindex]")?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); }
+      if (e.key === "Tab" && contentRef.current) {
+        const els = [...contentRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])")];
+        if (!els.length) return;
+        const first = els[0]!, last = els[els.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -45,6 +54,7 @@ export default function BottomSheet({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      prevFocus?.focus?.();
     };
   }, [open, onClose]);
 

@@ -3,6 +3,7 @@ import type { CategoryId } from "@/lib/feeds";
 import type { FetchResult } from "@/lib/news";
 import { upsertArticles, upsertSourceStatus } from "@/lib/upsert";
 import { cleanTelegramTitle, isLowValueNews } from "@/lib/news-quality";
+import { readJsonLimited, readTextLimited } from "@/lib/fetch-limited";
 
 /**
  * جمع‌آوری از کانال‌های عمومی تلگرام — بدون توکن/لاگین، از پیش‌نمایش عمومی t.me/s/<username>.
@@ -182,7 +183,7 @@ async function fetchPreviewHtml(username: string): Promise<string> {
       },
     });
     if (!res.ok) throw new Error(`Status code ${res.status}`);
-    return await res.text();
+    return await readTextLimited(res, 5_000_000);
   } finally {
     clearTimeout(timer);
   }

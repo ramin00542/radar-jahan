@@ -1,3 +1,4 @@
+import { readJsonLimited } from "@/lib/fetch-limited";
 /**
  * بخش ۱۱ — زیرساخت دادهٔ گیمر
  * همهٔ منابع: رایگان و بدون کلید پولی (Steam Store API، CheapShark، GamerPower، Epic)
@@ -44,7 +45,7 @@ export async function fetchJson<T>(url: string, ua = UA, timeoutMs = 12000): Pro
   try {
     const res = await fetch(url, { headers: { "User-Agent": ua, Accept: "application/json" }, signal: controller.signal, cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as T;
+    return (await readJsonLimited(res, 2_000_000)) as T;
   } finally {
     clearTimeout(t);
   }
